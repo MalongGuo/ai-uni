@@ -1,0 +1,53 @@
+<template>
+  <scroll-view
+    class="single-page theme"
+    scroll-y="true"
+    :show-scrollbar="false"
+    :refresher-enabled="false"
+    :bounces="true"
+    :enable-back-to-top="true"
+    @scroll="onScroll"
+    @scrolltoupper="onScrollToUpper"
+    @scrolltolower="onScrollToLower"
+  >
+    <slot></slot>
+  </scroll-view>
+</template>
+
+<script lang="uts">
+export default {
+  name: "SinglePage",
+  methods: {
+    onScroll(e: any) {
+      // 可以在这里处理滚动事件
+      // console.log('滚动位置:', e.detail.scrollTop)
+      this.$emit("scroll", e);
+    },
+
+    onScrollToUpper() {
+      console.log("滚动到顶部 - 支持bounce效果");
+      this.$emit("scrolltoupper");
+    },
+
+    onScrollToLower() {
+      console.log("滚动到底部 - 支持bounce效果");
+      this.$emit("scrolltolower");
+    }
+  }
+};
+</script>
+
+<style>
+.single-page {
+  height: 100%;
+  width: 100%;
+  background-color: #f5f5f5;
+  /* 确保容器占满整个屏幕 */
+  /* position: fixed; */
+  position: relative;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+}
+</style>

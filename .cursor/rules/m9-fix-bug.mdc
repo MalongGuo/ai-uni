@@ -1,0 +1,586 @@
+---
+alwaysApply: true
+---
+
+# UTS 和 CSS 常见错误修复规则
+
+## 概述
+
+本文档记录了项目中常见的 UTS 编译错误和 CSS 样式问题及其修复方法,帮助开发者在编写代码时避免这些错误。文档包含两个主要部分:
+
+1. **UTS 错误修复**: 涵盖 UTS 语言特有的类型检查错误、条件语句错误等常见问题
+2. **CSS 样式规则**: 涵盖 uni-app x 平台特有的 CSS 限制和最佳实践,如 `border-radius` 百分比支持问题
+
+## 核心规则
+
+### ⚠️ UTS: 条件语句必须使用布尔类型
+
+UTS 是强类型语言,条件语句必须使用布尔类型,不能使用 `||` 运算符进行默认值赋值。
+
+### ⚠️ CSS: APP 平台不支持 border-radius 百分比
+
+在 APP 平台上,`border-radius` 不支持百分比值,必须使用固定值,且根据元素高度计算。
+
+## UTS 常见错误及修复
+
+### 错误 1: 使用 `||` 进行默认值赋值
+
+**错误代码** ❌:
+
+```vue
+<template>
+  <image :src="group.icon_url || ''" />
+  <text>{{ group.name || "" }}</text>
+</template>
+```
+
+**错误信息**:
+
+```
+UTS110111120: Conditional statements must use boolean types
+```
+
+**修复方法** ✅:
+
+使用三元运算符配合 `!= null` 判断:
+
+```vue
+<template>
+  <image :src="group.icon_url != null ? group.icon_url : ''" />
+  <text>{{ group.name != null ? group.name : "" }}</text>
+</template>
+```
+
+### 错误 2: 在条件语句中使用非布尔值
+
+**错误代码** ❌:
+
+```uts
+if (value) {
+  // 错误: value 可能是字符串、数字等非布尔类型
+}
+```
+
+**修复方法** ✅:
+
+使用明确的布尔判断:
+
+```uts
+if (value != null) {
+  // 正确: 使用 != null 判断
+}
+
+if (value != null && value != "") {
+  // 正确: 多个条件组合
+}
+```
+
+### 错误 3: 使用 `!` 进行非空判断
+
+**错误代码** ❌:
+
+```uts
+if (!value) {
+  // 错误: ! 运算符需要布尔类型
+}
+```
+
+**修复方法** ✅:
+
+使用明确的判断:
+
+```uts
+if (value == null) {
+  // 正确: 使用 == null 判断
+}
+
+if (value == null || value == "") {
+  // 正确: 多个条件组合
+}
+```
+
+## UTS 类型判断规范
+
+### 空值判断
+
+| 判断类型       | 正确写法                       | 错误写法            |
+| -------------- | ------------------------------ | ------------------- | --- | --- |
+| 是否为 null    | `value != null`                | `value` 或 `!value` |
+| 是否为 null    | `value == null`                | `!value`            |
+| 是否为空字符串 | `value != null && value != ''` | `value              |     | ''` |
+| 是否有值       | `value != null && value != ''` | `value`             |
+
+### 默认值赋值
+
+| 场景         | 正确写法                     | 错误写法 |
+| ------------ | ---------------------------- | -------- | --- | --- |
+| 字符串默认值 | `value != null ? value : ''` | `value   |     | ''` |
+| 数字默认值   | `value != null ? value : 0`  | `value   |     | 0`  |
+| 对象默认值   | `value != null ? value : {}` | `value   |     | {}` |
+
+## 修复示例
+
+### 示例 1: 模板中的默认值
+
+**错误代码** ❌:
+
+```vue
+<template>
+  <image :src="item.icon_url || ''" />
+  <text>{{ item.name || "未命名" }}</text>
+  <text>{{ item.price || 0 }}</text>
+</template>
+```
+
+**正确代码** ✅:
+
+```vue
+<template>
+  <image :src="item.icon_url != null ? item.icon_url : ''" />
+  <text>{{ item.name != null ? item.name : "未命名" }}</text>
+  <text>{{ item.price != null ? item.price : 0 }}</text>
+</template>
+```
+
+### 示例 2: 脚本中的条件判断
+
+**错误代码** ❌:
+
+```uts
+export default {
+  methods: {
+    handleData(data: string | null) {
+      if (data) {
+        // 错误
+        return data;
+      }
+      return "";
+    }
+  }
+};
+```
+
+**正确代码** ✅:
+
+```uts
+export default {
+  methods: {
+    handleData(data: string | null) {
+      if (data != null) {
+        // 正确
+        return data;
+      }
+      return "";
+    }
+  }
+};
+```
+
+### 示例 3: 复杂条件判断
+
+**错误代码** ❌:
+
+```uts
+if (user && user.name) {
+  console.log(user.name);
+}
+```
+
+**正确代码** ✅:
+
+```uts
+if (user != null && user.name != null) {
+  console.log(user.name);
+}
+```
+
+### 示例 4: 数组和对象判断
+
+**错误代码** ❌:
+
+```uts
+const items = data.items || [];
+const config = options.config || {};
+```
+
+**正确代码** ✅:
+
+```uts
+const items = data.items != null ? data.items : [];
+const config = options.config != null ? options.config : {};
+```
+
+## 安全调用运算符
+
+UTS 支持 `?.` 安全调用运算符,可以简化代码:
+
+**使用安全调用** ✅:
+
+```uts
+// 安全调用,如果为 null 则返回 null
+const name = user?.name;
+
+// 配合三元运算符提供默认值
+const name = user?.name != null ? user.name : "";
+```
+
+**注意**: `?.` 运算符返回的值可能为 null,需要配合 `!= null` 判断使用。
+
+## CSS 样式规则
+
+### border-radius 百分比计算规则
+
+**⚠️ 重要限制**: APP 平台不支持 `border-radius` 百分比值,必须使用固定值。
+
+**核心规则**: 在 APP 平台上,`border-radius` 必须使用固定值,根据元素的高度计算。
+
+**计算方式**:
+
+- 创建圆形元素时,使用 `border-radius: 高度的一半`
+- 例如: 元素高度为 `92rpx`,则使用 `border-radius: 46rpx` (92rpx ÷ 2)
+- 当宽高相等时,使用高度的一半即可形成完美的圆形
+
+**正确示例** ✅:
+
+```scss
+// 元素尺寸: 92rpx × 92rpx
+.entry-icon {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 46rpx; // 固定值,等于高度的一半 (92rpx ÷ 2)
+}
+```
+
+**错误示例** ❌:
+
+```scss
+// ❌ APP 平台不支持百分比
+.entry-icon {
+  width: 92rpx;
+  height: 92rpx;
+  border-radius: 50%; // 错误: APP 平台不支持
+}
+```
+
+**使用场景**:
+
+1. **创建圆形元素** (必须使用固定值):
+
+   ```scss
+   .avatar {
+     width: 100rpx;
+     height: 100rpx;
+     border-radius: 50rpx; // 固定值,等于高度的一半
+   }
+   ```
+
+2. **创建圆角矩形** (使用固定值):
+   ```scss
+   .card {
+     width: 200rpx;
+     height: 300rpx;
+     border-radius: 24rpx; // 固定圆角值
+   }
+   ```
+
+**计算规则**:
+
+- 圆形元素: `border-radius = height ÷ 2` (根据高度计算)
+- 圆角矩形: 根据设计需求使用固定值,如 `24rpx`、`32rpx` 等
+
+**注意事项**:
+
+- ⚠️ APP 平台不支持 `border-radius` 百分比值,必须使用固定值
+- ✅ 创建圆形元素时,使用高度的一半即可形成圆形
+- ✅ 如需响应式适配,可以使用条件编译为不同平台设置不同值
+- ✅ 固定值的优势是兼容性好,在所有平台都能正常显示
+
+### 颜色使用 CSS 变量规则
+
+**核心规则**: 所有颜色值应尽量使用 `var(--theme-)` 开头的 CSS 变量,而不是硬编码的颜色值。
+
+**使用原则**:
+
+- 优先使用主题变量: `var(--theme-*)` 开头的 CSS 变量
+- 避免硬编码颜色: 不使用 `#08a8a2`、`rgba(255, 255, 255, 0.5)` 等硬编码颜色值
+- 统一管理: 通过 CSS 变量统一管理颜色,便于主题切换和维护
+
+**正确示例** ✅:
+
+```vue
+<template>
+  <swiper indicator-color="var(--theme-bg-color)" indicator-active-color="var(--theme-type-primary)"></swiper>
+</template>
+```
+
+```scss
+// ✅ 使用 CSS 变量
+.button {
+  background-color: var(--theme-type-primary);
+  color: var(--theme-text-primary);
+}
+
+.tab-active {
+  background-color: var(--theme-type-primary);
+  color: var(--theme-text-inverse);
+}
+```
+
+**错误示例** ❌:
+
+```vue
+<template>
+  <swiper indicator-color="#ffffff" indicator-active-color="#08a8a2"></swiper>
+</template>
+```
+
+```scss
+// ❌ 硬编码颜色值
+.button {
+  background-color: #08a8a2;
+  color: #ffffff;
+}
+```
+
+**常用主题变量**:
+
+- `var(--theme-type-primary)` - 主题主色
+- `var(--theme-bg-color)` - 背景色
+- `var(--theme-text-primary)` - 主文本色
+- `var(--theme-text-inverse)` - 反色文本
+- `var(--theme-border-color)` - 边框色
+
+**注意事项**:
+
+- ✅ 优先使用 `var(--theme-*)` 开头的 CSS 变量
+- ✅ 如果主题变量不存在,可以在全局样式文件中定义
+- ✅ 保持颜色使用的一致性,便于后续主题切换
+- ⚠️ **重要**: 在替换颜色值时,必须确认 CSS 变量的值与原硬编码值是否一致
+- ⚠️ 如果 CSS 变量的值与原值不一致,应保持使用原硬编码值,确保视觉效果不变
+- ⚠️ 避免在组件中硬编码颜色值,除非是特殊场景或值与主题变量不一致
+
+**值对比示例**:
+
+```scss
+// 原值: #08a8a2
+// 主题变量 --theme-type-primary: #46b4b1
+// 值不一致 → 保持原值
+.location-icon {
+  color: #08a8a2; // ✅ 正确: 值与主题变量不一致,保持原值
+}
+
+// 原值: #ffffff
+// 主题变量 --theme-color-white: #ffffff
+// 值一致 → 使用变量
+.search-box {
+  background-color: var(--theme-color-white); // ✅ 正确: 值一致,使用变量
+}
+```
+
+### CSS 伪类选择器限制规则
+
+**⚠️ 重要限制**: uni-app x 不支持 CSS 伪类选择器(如 `:nth-child`、`:first-child`、`:last-child` 等),只能使用基本的类选择器。
+
+**核心规则**: 在 uni-app x 中,CSS 只支持基本的类选择器 (`.class`),不支持伪类选择器。
+
+**修复方法**: 使用条件类名在模板中动态添加类,替代伪类选择器。
+
+**错误示例** ❌:
+
+```scss
+.service-card:nth-child(3n) {
+  margin-right: 0;
+}
+
+.service-item:first-child {
+  margin-top: 0;
+}
+
+.list-item:last-child {
+  margin-bottom: 0;
+}
+```
+
+**正确示例** ✅:
+
+```vue
+<template>
+  <view
+    v-for="(item, index) in items"
+    :key="item.id"
+    class="service-card"
+    :class="{
+      'no-right': (index + 1) % 3 == 0,
+      'no-top': index == 0,
+      'no-bottom': index == items.length - 1
+    }"
+  >
+    <!-- 内容 -->
+  </view>
+</template>
+```
+
+```scss
+.service-card {
+  margin-right: 4%;
+}
+
+.service-card.no-right {
+  margin-right: 0;
+}
+
+.service-card.no-top {
+  margin-top: 0;
+}
+
+.service-card.no-bottom {
+  margin-bottom: 0;
+}
+```
+
+**常见场景**:
+
+1. **每行最后一个元素** (替代 `:nth-child(3n)`):
+   ```vue
+   :class="{ 'no-right': (index + 1) % 3 == 0 }"
+   ```
+
+2. **第一个元素** (替代 `:first-child`):
+   ```vue
+   :class="{ 'no-top': index == 0 }"
+   ```
+
+3. **最后一个元素** (替代 `:last-child`):
+   ```vue
+   :class="{ 'no-bottom': index == items.length - 1 }"
+   ```
+
+4. **奇数/偶数行** (替代 `:nth-child(odd/even)`):
+   ```vue
+   :class="{ 'odd-row': index % 2 == 0, 'even-row': index % 2 == 1 }"
+   ```
+
+**注意事项**:
+
+- ⚠️ uni-app x 不支持任何 CSS 伪类选择器,必须使用条件类名
+- ✅ 在 `v-for` 中获取索引 `(item, index)`,通过计算判断条件
+- ✅ 使用 `:class` 动态绑定类名,替代伪类选择器
+- ✅ 保持 CSS 选择器简单,只使用类选择器
+
+### Tab 容器样式规则
+
+**核心规则**: Tab 容器只保留宽度和布局属性,所有视觉样式(颜色、背景、内边距、圆角等)应该作用在内部的文本元素上。
+
+**样式分离原则**:
+
+- 容器元素(如 `.home-tab`): 只保留宽度、布局相关属性(如 `width`、`align-items`)
+- 文本元素(如 `.home-tab-text`): 包含所有视觉样式(如 `padding`、`border-radius`、`background-color`、`color`、`font-size`)
+- 激活状态: `active` class 写在容器上,但样式作用在文本元素上
+
+**正确示例** ✅:
+
+```vue
+<template>
+  <view class="home-tabs">
+    <view v-for="tab in tabs" :key="tab.id" class="home-tab" :class="{ active: tab.id == activeTabId }">
+      <text class="home-tab-text">{{ tab.name }}</text>
+    </view>
+  </view>
+</template>
+```
+
+```scss
+// ✅ 容器只保留宽度和布局
+.home-tab {
+  width: 25%;
+  align-items: center;
+}
+
+// ✅ 所有视觉样式在文本元素上
+.home-tab-text {
+  padding: 12rpx 28rpx;
+  border-radius: 999rpx;
+  background-color: #ffffff;
+  font-size: 26rpx;
+  color: #7c8694;
+}
+
+// ✅ 激活状态样式作用在文本元素上
+.home-tab.active .home-tab-text {
+  background-color: #08a8a2;
+  color: #ffffff;
+  font-weight: 600;
+}
+```
+
+**错误示例** ❌:
+
+```scss
+// ❌ 容器包含视觉样式
+.home-tab {
+  width: 25%;
+  padding: 12rpx 28rpx;
+  border-radius: 999rpx;
+  background-color: #ffffff;
+}
+
+// ❌ 激活状态样式作用在容器上
+.home-tab.active {
+  background-color: #08a8a2;
+}
+```
+
+**使用场景**:
+
+1. **Tab 导航栏**: 容器控制宽度和布局,文本元素控制所有视觉样式
+2. **按钮组**: 容器控制布局,按钮文本控制样式
+3. **标签列表**: 容器控制宽度分配,标签文本控制视觉效果
+
+**注意事项**:
+
+- ✅ 容器元素只保留宽度和必要的布局属性(如 `align-items`、`justify-content`)
+- ✅ 所有视觉样式(颜色、背景、内边距、圆角、字体)都应该在文本元素上
+- ✅ `active` class 写在容器上,但样式通过 `.container.active .text` 选择器作用在文本上
+- ✅ 使用百分比宽度时,不需要计算 gap,通过 `align-items: center` 即可解决对齐问题
+
+## 检查清单
+
+### UTS 代码检查
+
+在编写 UTS 代码时,请确保:
+
+- [ ] ✅ 不使用 `||` 进行默认值赋值
+- [ ] ✅ 条件语句使用 `!= null` 或 `== null` 判断
+- [ ] ✅ 不使用 `if (value)` 或 `if (!value)` 进行非空判断
+- [ ] ✅ 使用三元运算符 `condition ? value1 : value2` 提供默认值
+- [ ] ✅ 多个条件使用 `&&` 或 `||` 组合,但每个条件必须是布尔类型
+
+### CSS 样式检查
+
+在编写 CSS 样式时,请确保:
+
+- [ ] ✅ APP 平台不使用 `border-radius` 百分比值,使用固定值
+- [ ] ✅ 创建圆形元素时,使用 `border-radius: height ÷ 2` 计算固定值
+- [ ] ✅ 圆角值根据元素高度计算,而非宽度
+- [ ] ✅ 如需跨平台适配,使用条件编译为不同平台设置不同值
+- [ ] ✅ **不使用 CSS 伪类选择器**(如 `:nth-child`、`:first-child`、`:last-child`),使用条件类名替代
+- [ ] ✅ 在 `v-for` 中获取索引,通过计算判断条件动态添加类名
+- [ ] ✅ Tab 容器只保留宽度和布局属性,视觉样式作用在文本元素上
+- [ ] ✅ `active` class 写在容器上,但样式通过 `.container.active .text` 选择器作用在文本上
+- [ ] ✅ 使用百分比宽度时,不需要计算 gap,通过 `align-items: center` 解决对齐问题
+- [ ] ✅ 所有颜色值尽量使用 `var(--theme-*)` 开头的 CSS 变量
+- [ ] ✅ 替换颜色前必须对比 CSS 变量值与原硬编码值是否一致
+- [ ] ✅ 如果 CSS 变量值与原值不一致,保持使用原硬编码值
+- [ ] ✅ 避免硬编码颜色值(如 `#08a8a2`、`rgba(255, 255, 255, 0.5)`),除非值与主题变量不一致
+- [ ] ✅ 组件属性中的颜色值也使用 CSS 变量(如 `indicator-color="var(--theme-bg-color)"`)
+
+## 相关文档
+
+- [UTS 与 TS 的差异](https://doc.dcloud.net.cn/uni-app-x/uts/uts_diff_ts.html)
+- UTS 错误码: UTS110111120 - Conditional statements must use boolean types
+
+## 版本信息
+
+- **创建日期**: 2024年11月
+- **适用项目**: uni-starter-x
+- **维护者**: MalongGuo

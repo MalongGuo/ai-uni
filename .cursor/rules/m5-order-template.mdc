@@ -1,0 +1,242 @@
+---
+alwaysApply: true
+---
+
+## Order Page Template Rules
+
+### 页面结构规范
+
+1. **统一使用 list-view**
+   - 移除所有条件编译（`#ifdef APP`、`#ifndef APP`），统一使用 `list-view` 组件
+   - `list-view` 会自动编译到不同平台，无需手动区分 APP 和 H5
+   - 所有滚动内容必须封装在 `list-view` 中
+
+2. **Swiper + List-view 结构**
+   - 使用 `swiper + list-view` 作为全屏选项卡，保证每个标签拥有独立的 DOM 与状态
+   - 结构：`swiper > swiper-item > view.order-swiper-pane > list-view`
+   - 每个 `swiper-item` 对应一个标签页，内部包含独立的 `list-view`
+
+3. **顶部导航标签**
+   - 统一使用 `ux-switch-navigation` 组件
+   - 标准参数配置：
+     ```uvue
+     :padding="'20rpx'"
+     :fontSize="'30rpx'"
+     :activeFontSize="'34rpx'"
+     :activeLineHeight="'6rpx'"
+     :activeLineWidth="'60rpx'"
+     :activeLineRadius="'999rpx'"
+     ```
+   - 设置 `titleActiveClass`、`activeLineClass` 以匹配主题色
+   - 使用 `textAlign="left"` 和 `activeDirection="center"`
+
+### List-view 内容结构
+
+1. **Refresher 插槽**
+   - 使用 `<list-item slot="refresher">` 替代 `<template #refresher>`
+   - 内部直接放置 `ux-refresh-box` 组件，无需额外包装
+   - 示例：
+     ```uvue
+     <list-item slot="refresher">
+       <ux-refresh-box :status="tabStates[index].refreshStatus"></ux-refresh-box>
+     </list-item>
+     ```
+
+2. **空状态展示**
+   - 使用 `<list-item v-if="tabStates[index].list.length == 0">` 包裹空状态内容
+   - 空状态必须包含图标、标题、提示文字和操作按钮
+   - 示例：
+     ```uvue
+     <list-item v-if="tabStates[index].list.length == 0">
+       <view class="order-empty">
+         <text class="empty-icon ux-icon">{{ "\ue6d7" }}</text>
+         <text class="empty-title">暂无相关订单</text>
+         <text class="empty-tip">去首页看看，发现更多优质服务</text>
+         <button class="empty-button" @tap="goHome">返回首页</button>
+       </view>
+     </list-item>
+     ```
+
+3. **数据列表**
+   - 使用 `<list-item v-for="item in tabStates[index].list">` 遍历数据
+   - 每个订单卡片使用 `ux-bg-white` 等工具类
+   - 卡片结构：header（状态标签 + 提供商） + body（缩略图 + 信息 + 价格） + footer（元数据 + 操作按钮）
+
+4. **加载更多**
+   - 使用 `<list-item v-if="tabStates[index].list.length > 0">` 包裹加载更多组件
+   - 仅在列表有数据时显示，避免空数据场景出现"加载更多"提示
+   - 示例：
+     ```uvue
+     <list-item v-if="tabStates[index].list.length > 0">
+       <view class="load-more-wrapper">
+         <ux-load-more-box :status="tabStates[index].loadMoreStatus" :labels="loadMoreLabels" />
+       </view>
+     </list-item>
+     ```
+
+### List-view 配置参数
+
+1. **基础配置**
+
+   ```uvue
+   <list-view
+     class="order-scroll"
+     :show-scrollbar="false"
+     :scroll-with-animation="true"
+     :refresher-enabled="true"
+     refresher-background="#F5F6F7"
+     refresher-default-style="none"
+     :refresher-triggered="tabStates[index].refresherTriggered"
+     :lower-threshold="120"
+   >
+   ```
+
+2. **事件绑定**
+   - `@refresherpulling="onRefresherPulling($event, index)"` - 下拉中
+   - `@refresherrefresh="onRefresherRefresh(index)"` - 刷新触发
+   - `@refresherrestore="onRefresherRestore(index)"` - 恢复状态
+   - `@refresherabort="onRefresherAbort(index)"` - 中止刷新
+   - `@scrolltolower="onLoadMore(index)"` - 滚动到底部
+
+### 状态管理规范
+
+1. **OrderTabState 类型定义**
+
+   ```uts
+   type OrderTabState = {
+     list: OrderItem[];
+     refresherTriggered: boolean;
+     refreshStatus: number;
+     loadMoreStatus: number;
+     isRefreshing: boolean;
+     isLoadingMore: boolean;
+     page: number;
+     hasMore: boolean;
+     refreshTimer: number | null;
+     finishTimer: number | null;
+   };
+   ```
+
+2. **状态初始化**
+   - 使用 `createOrderTabStates(count)` 创建初始状态数组
+   - 每个标签对应一个独立的状态对象
+   - 初始值：`list` 为空数组，`page` 为 1，`hasMore` 为 true
+
+3. **刷新流程**
+   - `ensureTabInitialized(index, usePageLoading)` - 判断是否需要初始化
+   - `startRefreshWorkflow(index, usePageLoading)` - 启动刷新流程
+   - `fetchOrders(index, isRefresh)` - 获取数据
+   - `endRefreshAnimation(index)` - 结束刷新动画
+
+4. **事件处理方法**
+   - `onRefresherPulling(event, index)` - 处理下拉状态，根据 `dy` 更新 `refreshStatus`
+   - `onRefresherRefresh(index)` - 触发刷新，调用 `startRefreshWorkflow`
+   - `onRefresherRestore(index)` - 恢复状态，重置 `refreshStatus` 为 0
+   - `onRefresherAbort(index)` - 中止刷新，重置所有刷新相关状态
+   - `onLoadMore(index)` - 加载更多，检查状态后调用 `fetchOrders`
+
+### 加载体验规范
+
+1. **页面加载遮罩**
+   - 使用 `ux-page-loading` 组件，通过 `ref` 引用
+   - `showPageLoading()` 和 `hidePageLoading()` 控制显示/隐藏
+   - `pageLoadingActiveIndex` 记录当前由遮罩管理的标签索引
+   - 防止多个并行刷新导致遮罩提前关闭
+
+2. **刷新状态指示**
+   - `ux-refresh-box` 显示下拉刷新状态
+   - `refreshStatus` 值：0-无状态，1-下拉中，2-可释放，3-刷新中，4-刷新完成
+
+3. **加载更多指示**
+   - `ux-load-more-box` 显示加载更多状态
+   - `loadMoreStatus` 值：0-无状态，1-加载中，2-没有更多
+   - 仅在列表有数据时显示
+
+### 数据策略规范
+
+1. **Mock 数据**
+   - 使用 `getPagedOrders(status, page, size)` 提供本地分页数据
+   - 支持按状态筛选：`getOrdersByStatus(status)`
+   - 保证刷新/加载流程可完整演示
+
+2. **真实接口接入**
+   - 只需替换 `fetchOrders` 方法中的数据源实现
+   - `OrderTabState`、刷新流程、分页逻辑保持不变
+   - 保持相同的状态管理结构
+
+3. **空状态演示**
+   - 可控制 `createOrderTabStates` 的初始数据
+   - 至少保留一个标签为空以展示空界面
+   - 空状态必须提供明确的提示和操作入口
+
+### 类型定义规范
+
+1. **事件类型**
+   - 避免嵌套类型字面量，提取为独立类型
+   - 示例：
+
+     ```uts
+     type RefresherPullingEventDetail = {
+       dy: number;
+     };
+
+     type RefresherPullingEvent = {
+       detail: RefresherPullingEventDetail;
+     };
+
+     type SwiperChangeEventDetail = {
+       current: number;
+     };
+
+     type SwiperChangeEvent = {
+       detail: SwiperChangeEventDetail;
+     };
+     ```
+
+2. **组件实例类型**
+   ```uts
+   type UxPageLoadingComponentPublicInstance = {
+     $callMethod: (name: string) => void;
+   };
+   ```
+
+### 样式规范
+
+1. **容器样式**
+   - `.order-page` - 页面根容器，使用 `flex` 布局，`min-height: 100%`
+   - `.order-content` - 内容区域，`flex: 1`，`min-height: 0`
+   - `.order-swiper` - Swiper 容器，`flex: 1`，`min-height: 0`
+   - `.order-swiper-pane` - Swiper 项容器，`height: 100%`
+   - `.order-scroll` - List-view 容器，`height: 100%`，设置内边距
+
+2. **卡片样式**
+   - 使用 `border-radius: 24rpx`，`box-shadow` 增加层次感
+   - 卡片间距使用 `margin-bottom: 20rpx`
+   - 状态标签使用圆角药丸样式 `border-radius: 999rpx`
+
+3. **空状态样式**
+   - 居中布局，使用 `flex` 和 `align-items: center`
+   - 图标、标题、提示文字垂直排列
+   - 操作按钮使用主题色背景
+
+### 注意事项
+
+1. **禁止使用条件编译**
+   - 不再使用 `#ifdef APP` 或 `#ifndef APP`
+   - 统一使用 `list-view`，由框架自动适配平台
+
+2. **禁止在模板中写逻辑**
+   - 所有业务逻辑必须在 methods 中实现
+   - 模板中只做数据绑定和事件绑定
+
+3. **必须使用 list-item**
+   - 所有内容必须包裹在 `list-item` 中
+   - 包括 refresher、空状态、数据项、加载更多
+
+4. **状态管理必须独立**
+   - 每个标签页拥有独立的状态对象
+   - 切换标签时保持各自的状态和滚动位置
+
+5. **定时器清理**
+   - 在 `onUnload` 中清理所有定时器
+   - 防止内存泄漏和状态异常

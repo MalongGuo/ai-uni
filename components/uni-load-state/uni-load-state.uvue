@@ -1,0 +1,122 @@
+<template>
+  <view v-if="errorInfo?.['message'] != null">
+    <view class="network-err-tip" v-if="networkType == 'none'">
+      <image class="image" src="@/static/uni-load-state/disconnection.png" mode="widthFix"></image>
+      <view class="row">
+        <text class="text">加载失败，无网络</text>
+        <text class="btn" @click="openSettings">去设置</text>
+      </view>
+      <button class="retry" @click="retry">重试</button>
+    </view>
+    <text class="error" v-else>{{ errorInfo["message"] }}</text>
+  </view>
+  <view v-else class="load-state">
+    <text class="loading" v-if="loading">加载中...</text>
+    <text class="no-data" v-if="!loading && dataCount == 0">暂无数据</text>
+  </view>
+</template>
+
+<script>
+// #ifdef APP-ANDROID || APP-IOS
+import {openSystemSettings} from '@/uni_modules/uts-openSystemSettings'
+// #endif
+ export default {
+	emits: ['retry'],
+   name: "uni-load-state",
+   props: {
+     dataCount: {
+       type: Number,
+       default: 0
+     },
+     hasMore: {
+       type: Boolean,
+       default: false
+     },
+     loading: {
+       type: Boolean,
+       default: false
+     },
+     error: {
+       type: Object as PropType<UniCloudError>
+     }
+   },
+	computed: {
+		errorInfo(): UTSJSONObject | null {
+			if(this.error == null){
+				return null
+			}else{
+				return JSON.parseObject(JSON.stringify(this.error))
+			}
+		}
+	},
+	mounted() {
+		uni.getNetworkType({
+			success: ({
+				networkType
+			}) => {
+				// console.error('networkType',networkType)
+				this.networkType = networkType;
+			}
+		});
+	},
+   data() {
+     return {
+			networkType: "",
+     };
+   },
+	methods: {
+		retry() {
+			this.$emit('retry')
+		},
+		openSettings() {
+			// #ifdef APP-ANDROID || APP-IOS
+			openSystemSettings()
+			// #endif
+		}
+	},
+ }
+</script>
+
+<style lang="scss">
+.network-err-tip {
+  margin-top: 100px;
+  .image {
+    width: 100px;
+    height: 100px;
+    margin: auto;
+    margin-bottom: 5px;
+  }
+  .row {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    .text {
+      font-size: 12px;
+      color: #999;
+    }
+    .btn {
+      color: #999;
+      font-size: 12px;
+      text-align: center;
+      border-bottom: 1px solid #999;
+      margin-left: 5px;
+    }
+  }
+  .retry {
+    width: 150px;
+    margin: 15px auto;
+    font-size: 14px;
+  }
+}
+
+.load-state {
+  align-items: center;
+  justify-content: center;
+  padding: 15px;
+
+  .loading,
+  .no-data {
+    color: #999;
+  }
+}
+</style>

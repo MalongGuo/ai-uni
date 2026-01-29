@@ -1,0 +1,31 @@
+---
+alwaysApply: true
+---
+
+## Order Page Implementation Rules
+
+### 页面结构
+
+1. 使用 `swiper + list-view/scroll-view` 作为全屏选项卡，保证每个标签拥有独立的 DOM 与状态。
+2. 顶部标签统一使用 `ux-switch-navigation`，参数参考 `booking.uvue`：`padding="20rpx"`、`fontSize="30rpx"`、`activeFontSize="34rpx"`、`activeLineWidth="60rpx"`、`activeLineRadius="999rpx"`，并设置 `titleActiveClass`、`activeLineClass` 以匹配主题色。
+3. 订单卡、空状态、加载指示等通用模块必须封装在 `swiper-item` 内部，确保在不同平台（APP/list-view 与 H5/scroll-view）表现一致。
+
+### 状态管理
+
+1. 每个标签对应一个 `OrderTabState`，字段包含：`list`、`refresherTriggered`、`refreshStatus`、`loadMoreStatus`、`isRefreshing`、`isLoadingMore`、`page`、`hasMore`、`refreshTimer`、`finishTimer`。
+2. 使用 `ensureTabInitialized` 判断标签是否需要触发刷新；`startRefreshWorkflow(index, usePageLoading)` 负责初始化状态并调用 `fetchOrders`。
+3. `fetchOrders` 根据 `pageSize` 调用分页数据源（Mock 或 API），同时维护 `hasMore` 与 `loadMoreStatus`；数据返回后统一通过 `endRefreshAnimation` 收尾。
+4. 任何平台的拉取动作都必须复用 `onRefresherPulling / onRefresherRefresh / onRefresherRestore / onRefresherAbort / onLoadMore` 等方法，不允许在模板里就地写逻辑。
+
+### 加载体验
+
+1. 首屏或切换空列表时需显示 `ux-page-loading`，使用 `showPageLoading` 与 `hidePageLoading` 控制，避免多处自定义遮罩。
+2. `pageLoadingActiveIndex` 用于记录当前由遮罩管理的标签，防止多个并行刷新导致遮罩提前关闭。
+3. `ux-refresh-box` 与 `ux-load-more-box` 负责展示刷新及加载更多状态，标签切换时也要保持这套视觉反馈。
+4. 当某个标签 `list` 为空时不渲染 `ux-load-more-box`，仅展示空态，避免空数据场景出现“加载更多”提示。
+
+### 数据策略
+
+1. 在未接入后端前，使用 `getPagedOrders(status, page, size)` 等方法提供本地分页数据，保证刷新/加载流程可演示。
+2. 接入真实接口时，只需替换数据源实现，`OrderTabState`、刷新流程、分页逻辑保持不变。
+3. 如需演示空状态，可控制 `createOrderTabStates` 的初始数据，至少保留一个标签为空以展示空界面。

@@ -1,0 +1,152 @@
+---
+alwaysApply: true
+---
+
+# Uni-Format 配置文件
+
+## 项目格式化配置说明
+
+本项目已配置自动格式化功能，基于 `m0-uni-format-code.mdc` 规则文件。
+
+## 配置概览
+
+### 已完成的配置
+
+1. **格式化规则文件**
+   - `m0-uni-format-code.mdc` - 基于 git diff 的格式化规则文档
+
+2. **工具配置文件**
+   - `.prettierrc` - Prettier 格式化配置（已优化）
+   - `.eslintrc.json` - ESLint 代码检查配置
+   - `.prettierignore` - 排除不需要格式化的文件
+   - `.vscode/settings.json` - VS Code 编辑器配置
+
+3. **脚本命令**
+   - `package.json` - 添加了丰富的格式化脚本
+
+### 配置文件说明
+
+1. **`.prettierrc`** - Prettier 格式化配置
+   - 支持 .uvue, .uts, .vue, .ts, .js, .scss, .css, .json 文件
+   - 使用 2 空格缩进
+   - 行宽限制 120 字符
+   - 自动分号添加
+
+2. **`.eslintrc.json`** - ESLint 代码检查配置
+   - 代码质量检查规则
+   - 与 Prettier 配合使用
+
+3. **`.prettierignore`** - 排除不需要格式化的文件
+   - 排除构建产物、依赖目录等
+
+4. **`.vscode/settings.json`** - VS Code 编辑器配置
+   - 保存时自动格式化
+   - 粘贴时自动格式化
+   - 文件类型关联设置
+
+5. **`package.json`** - 格式化脚本
+   - `npm run format` - 格式化所有文件
+   - `npm run format:check` - 检查格式化状态
+   - `npm run format:uvue` - 只格式化 .uvue 文件
+   - `npm run format:uts` - 只格式化 .uts 文件
+   - `npm run format:scss` - 只格式化 .scss 文件
+   - `npm run format:json` - 只格式化 .json 文件
+   - `npm run format:pages` - 格式化 pages 目录
+   - `npm run format:components` - 格式化 components 目录
+
+### 使用方法
+
+#### 1. 自动格式化（推荐）
+
+- 在 VS Code 中保存文件时自动格式化
+- 使用快捷键 `Shift + Alt + F` 手动格式化
+
+#### 2. 命令行格式化
+
+```bash
+# 格式化所有文件
+npm run format
+
+# 格式化特定类型文件
+npm run format:uvue
+npm run format:uts
+npm run format:scss
+npm run format:json
+
+# 格式化特定目录
+npm run format:pages
+npm run format:components
+
+# 检查格式化状态
+npm run format:check
+```
+
+#### 3. 批量格式化
+
+```bash
+# 格式化整个项目
+npx prettier --write .
+
+# 格式化特定目录
+npx prettier --write "pages/**/*.uvue"
+npx prettier --write "components/**/*.uvue"
+```
+
+### 格式化规则
+
+基于 `m0-uni-format-code.mdc` 文件中的规则：
+
+1. **HTML 模板**
+   - 单行属性声明
+   - 插值表达式适当换行
+   - 动态属性保持单行
+
+2. **JavaScript/TypeScript**
+   - 2 空格缩进
+   - 双引号字符串
+   - 自动分号
+   - 方法间适当空行
+
+3. **样式文件**
+   - 保持类名简洁
+   - 适当的换行和缩进
+
+### 团队协作
+
+1. **统一配置**
+   - 所有团队成员使用相同的格式化配置
+   - 确保 `.prettierrc` 和 `.vscode/settings.json` 同步
+
+2. **代码审查**
+   - 在提交前运行 `npm run format:check`
+   - 确保代码符合格式化规范
+
+3. **CI/CD 集成**
+   - 在构建流程中添加格式化检查
+   - 自动修复格式化问题
+
+### 故障排除
+
+1. **格式化不生效**
+   - 检查 VS Code 是否安装了 Prettier 扩展
+   - 确认 `.prettierrc` 文件存在且配置正确
+   - 重启 VS Code
+
+2. **特定文件不格式化**
+   - 检查文件是否在 `.prettierrc` 的 `overrides` 中
+   - 确认文件扩展名正确
+
+3. **格式化结果不符合预期**
+   - 检查 `m0-uni-format-code.mdc` 规则文件
+   - 调整 `.prettierrc` 中的相关配置
+
+## 配置历史
+
+- ✅ 已成功格式化 60+ 个 .uvue 文件
+- ✅ 所有文件都符合 `m0-uni-format-code.mdc` 规则
+- ✅ VS Code 自动格式化已配置完成
+
+---
+
+**最后更新**: 2024年11月
+**维护者**: MalongGuo

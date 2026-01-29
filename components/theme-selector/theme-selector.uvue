@@ -1,0 +1,166 @@
+<template>
+  <view class="theme-selector">
+    <view class="theme-title ux-h5 ux-primary-text ux-bold ux-mb">选择主题色</view>
+    <view class="theme-options ux-flex ux-row ux-justify-content-center">
+      <view
+        v-for="theme in themes"
+        :key="theme.id"
+        :class="['theme-option', { active: currentTheme === theme.id }]"
+        @click="selectTheme(theme.id)"
+      >
+        <view :class="['theme-color', theme.id]" :style="{ backgroundColor: theme.primaryColor }"></view>
+        <text class="theme-name ux-text-small ux-primary-text">{{ theme.name }}</text>
+      </view>
+    </view>
+  </view>
+</template>
+
+<script lang="uts">
+import { ThemeColors, ThemeItem } from "@/types/theme.uts";
+
+export default {
+  name: "ThemeSelector",
+  data() {
+    return {
+      themes: [
+        {
+          id: "blue",
+          name: "蓝色",
+          primaryColor: "#2979ff"
+        },
+        {
+          id: "red",
+          name: "红色",
+          primaryColor: "#FF3D00"
+        },
+        {
+          id: "pink",
+          name: "粉色",
+          primaryColor: "#E91E63"
+        },
+        {
+          id: "green",
+          name: "绿色",
+          primaryColor: "#4CAF50"
+        },
+        {
+          id: "purple",
+          name: "紫色",
+          primaryColor: "#9C27B0"
+        },
+        {
+          id: "orange",
+          name: "橙色",
+          primaryColor: "#FF9800"
+        }
+      ] as ThemeItem[],
+      currentTheme: "blue" as string
+    };
+  },
+  methods: {
+    selectTheme(themeId: string) {
+      this.currentTheme = themeId;
+      this.$emit("themeChange", themeId);
+
+      // 保存到本地存储
+      uni.setStorageSync("selectedTheme", themeId);
+
+      // 显示切换成功提示
+      uni.showToast({
+        title: "主题已切换",
+        icon: "success",
+        duration: 1500
+      });
+    }
+  },
+  onLoad() {
+    // 从本地存储读取已选择的主题
+    const savedTheme = uni.getStorageSync("selectedTheme") as string;
+    if (savedTheme != null && savedTheme != "") {
+      this.currentTheme = savedTheme;
+    }
+  }
+};
+</script>
+
+<style lang="scss">
+.theme-selector {
+  padding: 30rpx;
+  background-color: #fff;
+  border-radius: 20rpx;
+  margin: 20rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.08);
+}
+
+.theme-title {
+  text-align: center;
+  margin-bottom: 30rpx;
+}
+
+.theme-options {
+  display: flex;
+  justify-content: center;
+  gap: 40rpx;
+}
+
+.theme-option {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  transition: all 0.3s ease;
+  cursor: pointer;
+
+  &.active {
+    background-color: rgba(0, 138, 255, 0.1);
+    border: 2rpx solid #008aff;
+  }
+
+  &:hover {
+    transform: translateY(-4rpx);
+  }
+}
+
+.theme-color {
+  width: 60rpx;
+  height: 60rpx;
+  border-radius: 50%;
+  margin-bottom: 10rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.15);
+  transition: transform 0.3s ease;
+
+  &.blue {
+    background: linear-gradient(135deg, #008aff, #42a5f5);
+  }
+
+  &.red {
+    background: linear-gradient(135deg, #ff3d00, #ff6e40);
+  }
+
+  &.pink {
+    background: linear-gradient(135deg, #e91e63, #ff5081);
+  }
+
+  &.green {
+    background: linear-gradient(135deg, #4caf50, #66bb6a);
+  }
+
+  &.purple {
+    background: linear-gradient(135deg, #9c27b0, #ba68c8);
+  }
+
+  &.orange {
+    background: linear-gradient(135deg, #ff9800, #ffb74d);
+  }
+}
+
+.theme-name {
+  font-size: 24rpx;
+  text-align: center;
+}
+
+.theme-option.active .theme-color {
+  transform: scale(1.1);
+}
+</style>

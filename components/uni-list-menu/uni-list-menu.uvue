@@ -1,0 +1,88 @@
+<template>
+  <view class="list-menu" v-for="(listMenu, index) in listMenusData" :key="index">
+    <view class="item" v-for="(item, i) in listMenu" :key="i" @click="clickMenuItem(item)">
+      <uni-icons color="#adadad" size="20" :type="item['icon']"></uni-icons>
+      <text class="title">{{ item["title"] }}</text>
+      <text class="right-text">{{ item["rightText"] }}</text>
+      <switch
+        v-if="item['switch']"
+        class="switch"
+        :checked="item['switchValue']"
+        @change="switchChange($event as UniSwitchChangeEvent,item)"
+      ></switch>
+      <uni-icons v-else color="#adadad" size="16" type="right"></uni-icons>
+      <view class="line" v-if="i != listMenu.length - 1"></view>
+    </view>
+  </view>
+</template>
+
+<script>
+export default {
+  name:"uni-list-menu",
+  emits:['click','switchChange'],
+  data() {
+    return {};
+  },
+  props:{
+    listMenus:{
+      type:Array,
+      default:():UTSJSONObject[] => []
+    }
+  },
+  computed:{
+    listMenusData(): UTSJSONObject[][] {
+      if(this.listMenus.length == 0){
+        return []
+      }else if(this.listMenus[0] instanceof UTSJSONObject){
+        return [this.listMenus as UTSJSONObject[]]
+      }else{
+        return this.listMenus as UTSJSONObject[][]
+      }
+    }
+  },
+  methods:{
+    clickMenuItem(item:UTSJSONObject){
+      this.$emit('click',item)
+    },
+    switchChange(e:UniSwitchChangeEvent,item:UTSJSONObject){
+      this.$emit('switchChange',e, item)
+    }
+  }
+}
+</script>
+
+<style lang="scss">
+.list-menu {
+  margin-top: 5px;
+  background-color: #fff;
+  flex-direction: column;
+  .item {
+    position: relative;
+    flex-direction: row;
+    padding: 15px;
+    align-items: center;
+    .title {
+      padding: 0 10px;
+      font-size: 14px;
+      color: #333;
+      flex-grow: 1;
+    }
+    .right-text {
+      padding: 0 10px;
+      font-size: 14px;
+      color: #888;
+    }
+    .switch {
+      transform: scale(0.8);
+    }
+    .line {
+      position: absolute;
+      bottom: 0.3px;
+      right: 0;
+      width: 95%;
+      height: 0.3px;
+      background-color: #f0f0f0;
+    }
+  }
+}
+</style>

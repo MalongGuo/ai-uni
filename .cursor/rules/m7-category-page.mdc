@@ -1,0 +1,375 @@
+# Category Page Implementation Rules
+
+## 概述
+
+本文档定义了分类页面（category.uvue）的实现规范，基于从 Mock 数据到真实 API 的重构经验。
+
+## 数据结构规范
+
+### 1. API 响应结构
+
+- **API 调用**: `user.aiCategory.treeCategory({})`
+- **响应类型**: `APIResponse<TreeCategoryResp>`
+- **数据访问路径**: `response.data.list`（不是 `response.list`）
+- **数据结构**: 两级树形结构 `category -> group`（服务项）
+
+### 2. 数据类型定义
+
+```uts
+// 使用统一的类型定义
+import type { TreeCategoryItem, TreeCategoryResp } from "@/service/uts/types";
+
+// TreeCategoryItem 结构
+type TreeCategoryItem = {
+  id: number;                    // 注意：ID 是 number 类型
+  name?: string;
+  icon_url?: string;             // 服务项图标 URL
+  cover_image_url?: string;      // 服务项封面图片 URL
+  child: Array<TreeCategoryItem>; // 子级数据（两级结构）
+  // ... 其他字段
+};
+```
+
+### 3. 数据结构层级
+
+**两级结构**（不是三级）:
+```
+category (分类)
+  └── category.child (服务项列表)
+      └── service-card (每个 group 就是一个服务卡片)
+```
+
+**重要**:
+- `category.child` 就是服务项列表，不需要再访问 `group.child`
+- `group` 本身就是最终的服务项，包含 `name`、`icon_url` 等字段
+
+## 数据加载规范
+
+### 1. API 调用和响应处理
+
+```uts
+async loadCategoryData() {
+  try {
+    const response = await user.aiCategory.treeCategory({});
+    // ✅ 正确：访问 response.data.list
+    if (
+      response != null &&
+      response.code == 0 &&
+      response.data != null &&
+      response.data.list != null &&
+      response.data.list.length > 0
+    ) {
+      this.categories = response.data.list;
+      // 初始化第一个分类
+      if (this.categories.length > 0) {
+        this.activeCategoryId = this.categories[0].id.toString();
+        this.scrollIntoCategoryId = "category-section-" + this.categories[0].id.toString();
+      }
+    }
+  } catch (error) {
+    console.error("加载分类数据失败:", error);
+    uni.showToast({
+      title: "加载分类数据失败",
+      icon: "none"
+    });
+  }
+}
+```
+
+### 2. 错误处理
+
+- 必须检查 `response.data` 是否存在
+- 必须检查 `response.data.list` 是否存在且长度大于 0
+- 添加调试日志便于排查问题
+
+## 类型转换规范
+
+### 1. ID 类型转换
+
+**规则**: 所有 ID 比较和字符串拼接必须使用 `.toString()` 方法
+
+```uts
+// ✅ 正确
+:class="{ active: item.id.toString() == activeCategoryId }"
+@click="onSelectCategory(item.id.toString())"
+:id="'category-section-' + category.id.toString()"
+
+// ❌ 错误
+:class="{ active: item.id == activeCategoryId }"  // 类型不匹配
+```
+
+### 2. 原因
+
+- `TreeCategoryItem.id` 是 `number` 类型
+- `activeCategoryId` 是 `string` 类型
+- UTS 严格类型检查，不允许隐式转换
+
+## 模板渲染规范
+
+### 1. 分类列表渲染
+
+```uvue
+<scroll-view class="category-sidebar" scroll-y="true">
+  <view
+    v-for="item in categories"
+    :key="item.id"
+    class="category-item"
+    :class="{ active: item.id.toString() == activeCategoryId }"
+    @click="onSelectCategory(item.id.toString())"
+  >
+    <text class="category-name">{{ item.name }}</text>
+  </view>
+</scroll-view>
+```
+
+### 2. 服务项渲染（两级结构）
+
+```uvue
+<view
+  v-for="category in categories"
+  :key="category.id"
+  class="category-section"
+  :id="'category-section-' + category.id.toString()"
+>
+  <view class="category-title-row">
+    <text class="category-title">{{ category.name }}</text>
+  </view>
+
+  <!-- ✅ 正确：直接在 category.child 上渲染服务网格 -->
+  <view v-if="category.child != null && category.child.length > 0" class="service-grid">
+    <view v-for="group in category.child" :key="group.id" class="service-card">
+      <image class="service-cover" :src="group.icon_url || ''" mode="aspectFill" />
+      <text class="service-name">{{ group.name || "" }}</text>
+    </view>
+  </view>
+</view>
+```
+
+### 3. 图片渲染规范
+
+- **直接使用**: `group.icon_url`（不需要复杂的判断逻辑）
+- **空值处理**: 使用 `group.icon_url || ''` 提供默认值
+- **不再使用**: `cover_image_url` 作为图片源（除非明确需求）
+
+```uvue
+<!-- ✅ 正确：直接使用 icon_url -->
+<image class="service-cover" :src="group.icon_url || ''" mode="aspectFill" />
+
+<!-- ❌ 错误：不要创建复杂的图片 URL 获取方法 -->
+<image class="service-cover" :src="getServiceImageUrl(group)" mode="aspectFill" />
+```
+
+## 状态管理规范
+
+### 1. 数据状态
+
+```uts
+data() {
+  return {
+    searchValue: "" as string,
+    categories: [] as TreeCategoryItem[],  // 使用 TreeCategoryItem[] 类型
+    activeCategoryId: "" as string,         // 字符串类型，存储 toString() 后的 ID
+    scrollIntoCategoryId: "" as string,
+    sectionRects: [] as CategorySectionRect[],
+    isSidebarScrolling: false as boolean,
+    sidebarScrollLockTimer: null as number | null,
+    sidebarScrollTop: 0 as number,
+    sidebarItemHeight: 0 as number,
+    sidebarVisibleHeight: 0 as number
+  };
+}
+```
+
+### 2. 已移除的状态
+
+- ❌ `navTabs`: 已移除标签页功能
+- ❌ `activeTabId`: 已移除标签页功能
+- ❌ Mock 数据: 已移除所有静态 Mock 数据
+
+## 方法实现规范
+
+### 1. 已移除的方法
+
+以下方法已不再需要，已从代码中移除：
+
+- ❌ `convertTreeCategoryToCategoryItem()`: 不再需要数据转换
+- ❌ `convertChildrenToServiceGroups()`: 不再需要数据转换
+- ❌ `convertChildrenToServiceItems()`: 不再需要数据转换
+- ❌ `onSelectTab()`: 已移除标签页功能
+- ❌ `getServiceImageUrl()`: 直接使用 `group.icon_url`
+- ❌ `createServiceItems()`: 已移除 Mock 数据生成函数
+
+### 2. 保留的核心方法
+
+- ✅ `loadCategoryData()`: 加载分类数据
+- ✅ `onSelectCategory()`: 选择分类
+- ✅ `onMainScroll()`: 主内容滚动处理
+- ✅ `updateSectionRects()`: 更新分类区域位置
+- ✅ `updateSidebarMetrics()`: 更新侧边栏尺寸
+- ✅ `ensureSidebarItemVisible()`: 确保侧边栏项可见
+- ✅ `lockSidebarScroll()`: 锁定侧边栏滚动
+
+## 样式规范
+
+### 1. 已移除的样式类
+
+以下样式类已不再使用，已从代码中移除：
+
+- ❌ `.tabs-section`: 标签页容器
+- ❌ `.tab-item`: 标签项
+- ❌ `.tab-label`: 标签文字
+- ❌ `.tab-badge`: 标签徽章
+- ❌ `.tab-underline`: 标签下划线
+- ❌ `.category-tag`: 分类标签
+- ❌ `.category-title-tag`: 分类标题标签
+- ❌ `.group-tag`: 分组标签
+
+### 2. 保留的核心样式
+
+- ✅ `.category-page`: 页面容器
+- ✅ `.category-sidebar`: 侧边栏
+- ✅ `.category-main`: 主内容区
+- ✅ `.category-section`: 分类区域
+- ✅ `.service-grid`: 服务网格
+- ✅ `.service-card`: 服务卡片
+- ✅ `.service-cover`: 服务封面图
+- ✅ `.service-name`: 服务名称
+
+## 代码优化要点
+
+### 1. 从 Mock 到真实 API 的迁移
+
+**之前（Mock 数据）**:
+- 使用静态 Mock 数据
+- 三级结构：category -> group -> service
+- 需要数据转换方法
+- 包含标签页功能
+
+**现在（真实 API）**:
+- 使用 `user.aiCategory.treeCategory()` API
+- 两级结构：category -> group（服务项）
+- 直接使用 API 返回的数据结构
+- 移除标签页功能
+
+### 2. API 响应结构修复
+
+**关键修复**:
+```uts
+// ❌ 错误：直接访问 response.list
+if (response.list != null && response.list.length > 0) {
+  this.categories = response.list;
+}
+
+// ✅ 正确：访问 response.data.list
+if (response.data != null && response.data.list != null && response.data.list.length > 0) {
+  this.categories = response.data.list;
+}
+```
+
+### 3. 数据结构简化
+
+**之前（三级结构）**:
+```uvue
+<view v-for="group in category.services">
+  <view v-for="service in group.services">
+    <!-- 渲染服务项 -->
+  </view>
+</view>
+```
+
+**现在（两级结构）**:
+```uvue
+<view v-for="group in category.child">
+  <!-- group 就是服务项，直接渲染 -->
+</view>
+```
+
+## 调试和排查
+
+### 1. 调试日志
+
+在 `loadCategoryData()` 方法中添加了详细的调试日志：
+
+```uts
+console.log("API 响应 code:", response?.code);
+console.log("API 响应 data:", response?.data);
+console.log("分类数据加载成功, 数量:", this.categories.length);
+console.log("第一个分类 ID:", firstCategory.id);
+console.log("第一个分类 child 数量:", firstCategory.child.length);
+console.log("第一个 group icon_url:", firstGroup.icon_url);
+```
+
+### 2. 常见问题排查
+
+1. **数据不渲染**:
+   - 检查 `response.data.list` 是否存在
+   - 检查 `category.child` 是否为空数组
+   - 查看控制台调试日志
+
+2. **类型错误**:
+   - 确保所有 ID 比较使用 `.toString()`
+   - 检查类型定义是否正确
+
+3. **图片不显示**:
+   - 检查 `group.icon_url` 是否有值
+   - 检查图片 URL 格式是否正确
+
+## 最佳实践
+
+### 1. 数据加载
+
+- ✅ 使用 `async/await` 处理异步操作
+- ✅ 添加完整的错误处理
+- ✅ 检查数据有效性后再赋值
+- ✅ 使用 `$nextTick` 确保 DOM 更新后再操作
+
+### 2. 类型安全
+
+- ✅ 使用 `.toString()` 进行类型转换
+- ✅ 使用可选链操作符 `?.` 访问可能为空的对象
+- ✅ 使用类型断言 `as` 明确类型
+
+### 3. 代码简洁性
+
+- ✅ 直接使用 API 返回的数据结构，不进行不必要的转换
+- ✅ 移除未使用的类型定义和方法
+- ✅ 简化图片渲染逻辑，直接使用字段值
+
+## 版本信息
+
+- **版本**: 1.0.0
+- **创建日期**: 2024年11月
+- **最后更新**: 2024年11月
+- **维护者**: MalongGuo
+- **Email**: linuxc2012@163.com
+
+## 变更历史
+
+### v1.0.0 (2024-11)
+
+1. **数据结构优化**
+   - 从 Mock 数据迁移到真实 API
+   - 从三级结构简化为两级结构
+   - 移除数据转换方法
+
+2. **API 响应结构修复**
+   - 修复数据访问路径：`response.data.list`
+   - 添加完整的响应检查
+
+3. **类型转换规范**
+   - 统一使用 `.toString()` 进行 ID 转换
+   - 确保类型严格匹配
+
+4. **功能简化**
+   - 移除标签页功能
+   - 移除未使用的样式和类型定义
+   - 简化图片渲染逻辑
+
+5. **代码优化**
+   - 移除约 200 行 Mock 数据
+   - 移除数据转换方法
+   - 代码从约 400 行减少到约 420 行（包含调试日志）
+
+---
+
+**注意**: 本文档基于实际重构经验总结，适用于 uni-app x 框架的 UTS 语言实现。

@@ -1,0 +1,299 @@
+# uXui 手册代码应用 Skill
+
+## 概述
+
+本 Skill 用于在编写代码时，按需获取 uXui 手册的相关章节内容，并将其应用到代码实现中。当需要实现某个功能或使用某个组件时，自动获取对应的手册内容作为参考。
+
+**索引文件**: `docs/uxui-manual-index.md`
+
+**核心目标**: 在代码编写过程中，自动获取并应用 uXui 手册的最佳实践和示例代码。
+
+## 使用场景
+
+### 1. 实现功能时自动获取相关章节
+
+**触发场景**:
+- 用户需要实现某个功能（如"实现一个 Flex 布局"）
+- 用户需要使用某个组件（如"使用自定义头部导航"）
+- 用户需要应用某个样式（如"使用按钮样式"）
+
+**AI 行为**:
+1. 识别用户需求中的关键词（如"Flex 布局"、"自定义头部导航"）
+2. 在索引文件中查找对应的章节链接
+3. 获取章节内容（包括示例代码、样式说明等）
+4. 将获取的内容应用到代码编写中
+
+### 2. 代码审查时参考手册
+
+**触发场景**:
+- 用户询问"这个实现是否符合 uXui 规范？"
+- 用户需要优化现有代码
+- 用户需要了解最佳实践
+
+**AI 行为**:
+1. 根据代码内容识别相关的 uXui 章节
+2. 获取对应的手册内容
+3. 对比代码实现与手册规范
+4. 提供改进建议
+
+### 3. 学习特定功能
+
+**触发场景**:
+- 用户询问"如何使用 uXui 的 [功能名称]？"
+- 用户需要了解某个组件的用法
+
+**AI 行为**:
+1. 获取相关章节内容
+2. 提取关键信息（API、示例代码、注意事项）
+3. 结合用户的具体需求，提供针对性的指导
+
+## 实现流程
+
+### 步骤 1: 识别需求关键词
+
+从用户的请求中识别关键词：
+
+**布局相关**:
+- Flex 布局、层叠布局、通用列表、卡片列表、宫格布局、表格布局、滚动布局
+
+**样式相关**:
+- 框架样式、文本样式、常用样式、字体图标、通用标题、徽章角标
+
+**导航相关**:
+- 自定义头部导航、自定义头部透明导航、自定义底部导航
+
+**表单相关**:
+- 按钮样式、表单元素、表单验证、picker-view、步进器、点选组件、城市选择
+
+**组件相关**:
+- 状态栏占位、图片组件、星级组件、倒计时组件、数值动画、展示标签、功能标签、排序按钮、链接组件、搜索组件、图片选择、滚动公告
+
+**交互相关**:
+- 刷新状态组件、下拉刷新、加载状态组件、加载更多、全屏加载
+
+**布局切换**:
+- 切换导航、折叠面板、局部选项卡、全屏选项卡、分段切换
+
+**工具相关**:
+- 日期时间工具
+
+### 步骤 2: 匹配章节链接
+
+1. 读取 `docs/uxui-manual-index.md` 索引文件
+2. 根据关键词匹配章节名称
+3. 支持模糊匹配（如 "flex布局" 匹配 "Flex 布局"）
+4. 如果找到多个匹配，选择最相关的章节
+
+### 步骤 3: 获取章节内容
+
+1. 使用 Chrome DevTools 访问章节链接
+2. 等待页面加载完成（使用 `wait_for` 等待关键文本）
+3. 提取页面主要内容：
+   ```javascript
+   () => {
+     const mainContent = document.querySelector('main') || document.querySelector('.content') || document.body;
+     const article = mainContent.querySelector('article') || mainContent;
+     
+     const headings = Array.from(article.querySelectorAll('h1, h2, h3, h4, h5, h6'));
+     const headingData = headings.map(h => ({
+       level: h.tagName,
+       text: h.innerText.trim()
+     }));
+     
+     const paragraphs = Array.from(article.querySelectorAll('p'));
+     const paragraphTexts = paragraphs.map(p => p.innerText.trim()).filter(t => t);
+     
+     const codeBlocks = Array.from(article.querySelectorAll('pre code, code'));
+     const codeTexts = codeBlocks.map(c => c.innerText.trim()).filter(t => t && t.length > 10);
+     
+     const tables = Array.from(article.querySelectorAll('table'));
+     const tableData = tables.map(table => {
+       const rows = Array.from(table.querySelectorAll('tr'));
+       return rows.map(row => {
+         const cells = Array.from(row.querySelectorAll('td, th'));
+         return cells.map(cell => cell.innerText.trim());
+       });
+     });
+     
+     return {
+       title: document.title,
+       headings: headingData,
+       paragraphs: paragraphTexts,
+       codeBlocks: codeTexts,
+       tables: tableData
+     };
+   }
+   ```
+
+### 步骤 4: 应用到代码编写
+
+1. **提取关键信息**:
+   - 样式类名（如 `.ux-flex`、`.ux-rows`）
+   - 组件用法（如 `<ux-header>`）
+   - 属性配置（如 `height`、`zIndex`）
+   - 示例代码
+
+2. **结合项目规范**:
+   - 参考 `.cursor/rules/uxui.mdc` 中的项目规范
+   - 确保代码符合 uni-app x 的要求
+   - 遵循 UTS 类型定义规范
+
+3. **生成代码**:
+   - 使用手册中的示例代码作为基础
+   - 根据用户的具体需求进行调整
+   - 确保代码符合项目规范
+
+## 章节映射表
+
+### 布局样式
+- **Flex 布局**: 关键词 "flex"、"布局"、"排列"
+- **层叠布局**: 关键词 "层叠"、"叠加"、"z-index"
+- **通用列表**: 关键词 "列表"、"list"
+- **卡片列表**: 关键词 "卡片"、"card"
+- **宫格布局**: 关键词 "宫格"、"grid"、"网格"
+- **表格布局**: 关键词 "表格"、"table"
+- **滚动布局**: 关键词 "滚动"、"scroll"
+- **横向公告**: 关键词 "公告"、"横向滚动"
+
+### 基础样式
+- **框架样式**: 关键词 "框架"、"主题"、"变量"
+- **文本样式**: 关键词 "文本"、"字体"、"文字"
+- **常用样式**: 关键词 "常用"、"工具类"、"margin"、"padding"
+- **字体图标**: 关键词 "图标"、"icon"、"字体图标"
+- **通用标题**: 关键词 "标题"、"title"、"header"
+- **徽章角标**: 关键词 "徽章"、"角标"、"badge"
+
+### 自定义导航
+- **自定义头部导航**: 关键词 "头部导航"、"header"、"导航栏"、"ux-header"
+- **自定义头部透明导航**: 关键词 "透明导航"、"透明头部"
+- **自定义底部导航**: 关键词 "底部导航"、"tabbar"、"底部栏"
+
+### 表单相关
+- **按钮样式**: 关键词 "按钮"、"button"
+- **表单元素**: 关键词 "表单"、"form"、"input"
+- **表单验证**: 关键词 "验证"、"validate"
+- **picker-view**: 关键词 "picker"、"选择器"
+- **步进器**: 关键词 "步进"、"stepper"
+- **点选组件**: 关键词 "点选"、"选择"
+- **城市选择**: 关键词 "城市"、"city"
+
+### 内置组件
+- **状态栏占位**: 关键词 "状态栏"、"status-bar"、"ux-status-bar"
+- **图片组件**: 关键词 "图片"、"image"
+- **星级组件**: 关键词 "星级"、"star"、"评分"
+- **倒计时组件**: 关键词 "倒计时"、"countdown"
+- **数值动画**: 关键词 "动画"、"animation"
+- **展示标签**: 关键词 "标签"、"tag"
+- **功能标签**: 关键词 "功能标签"
+- **排序按钮**: 关键词 "排序"、"sort"
+- **链接组件**: 关键词 "链接"、"link"
+- **搜索组件**: 关键词 "搜索"、"search"
+- **图片选择**: 关键词 "图片选择"、"选择图片"
+- **滚动公告**: 关键词 "滚动公告"
+
+### 刷新加载
+- **刷新状态组件**: 关键词 "刷新"、"refresh"、"ux-refresh-box"
+- **下拉刷新**: 关键词 "下拉刷新"、"pull refresh"
+- **加载状态组件**: 关键词 "加载"、"loading"、"ux-load-more-box"
+- **加载更多**: 关键词 "加载更多"、"load more"
+- **全屏加载**: 关键词 "全屏加载"、"page loading"、"ux-page-loading"
+
+### 切换布局
+- **切换导航**: 关键词 "切换"、"switch"、"tab"
+- **折叠面板**: 关键词 "折叠"、"collapse"
+- **局部选项卡**: 关键词 "选项卡"、"tab"、"局部"
+- **全屏选项卡**: 关键词 "全屏选项卡"、"swiper"
+- **分段切换**: 关键词 "分段"、"segment"
+
+## 使用示例
+
+### 示例 1: 实现 Flex 布局
+
+**用户**: "我需要实现一个 Flex 布局，左右排列"
+
+**AI 操作**:
+1. 识别关键词 "Flex 布局"
+2. 在索引文件中找到 "Flex 布局" 章节链接
+3. 获取章节内容（包括样式类名 `.ux-flex`、`.ux-rows` 等）
+4. 根据用户需求生成代码：
+   ```vue
+   <view class="ux-flex ux-rows ux-nowrap ux-align-items-center">
+     <view>左侧内容</view>
+     <view>右侧内容</view>
+   </view>
+   ```
+
+### 示例 2: 使用自定义头部导航
+
+**用户**: "我需要添加一个自定义头部导航"
+
+**AI 操作**:
+1. 识别关键词 "自定义头部导航"、"ux-header"
+2. 获取 "自定义头部导航" 章节内容
+3. 提取 `ux-header` 组件的用法和属性
+4. 结合项目规范（参考 `uxui.mdc`）生成代码：
+   ```vue
+   <ux-header>
+     <view class="nav-content">
+       <!-- 导航内容 -->
+     </view>
+   </ux-header>
+   ```
+
+### 示例 3: 应用按钮样式
+
+**用户**: "我需要一个主要按钮"
+
+**AI 操作**:
+1. 识别关键词 "按钮"、"button"
+2. 获取 "按钮样式" 章节内容
+3. 提取按钮相关的样式类名和示例
+4. 生成符合 uXui 规范的按钮代码
+
+### 示例 4: 实现下拉刷新
+
+**用户**: "我需要实现下拉刷新功能"
+
+**AI 操作**:
+1. 识别关键词 "下拉刷新"
+2. 获取 "下拉刷新" 章节内容
+3. 提取 `ux-refresh-box` 组件的用法
+4. 结合项目中的订单页面实现规范（参考 `m4-order-rules.mdc`）生成代码
+
+## 注意事项
+
+1. **不保存文档**: 获取的内容仅用于代码编写，不保存到本地文件
+2. **实时获取**: 每次需要时实时获取，确保内容是最新的
+3. **结合项目规范**: 获取的内容需要结合项目的具体规范（如 `uxui.mdc`）进行调整
+4. **类型安全**: 确保生成的代码符合 UTS 类型要求
+5. **平台兼容**: 考虑 uni-app x 的平台差异，使用条件编译等
+
+## 与项目规范的结合
+
+获取 uXui 手册内容后，需要结合以下项目规范：
+
+1. **`.cursor/rules/uxui.mdc`**: iOS 导航栏组件实现规则、样式规范等
+2. **`.cursor/rules/uvue.mdc`**: uvue 页面规范
+3. **`.cursor/rules/uts.mdc`**: UTS 类型定义规范
+4. **`.cursor/rules/ucss.mdc`**: CSS 样式规范
+5. **`.cursor/rules/m4-order-rules.mdc`**: 订单页面实现规范（如适用）
+
+## 错误处理
+
+1. **章节未找到**: 
+   - 列出相似的章节供用户选择
+   - 或根据关键词提供通用的实现建议
+
+2. **网络错误**: 
+   - 提示用户稍后重试
+   - 或使用已缓存的内容（如果有）
+
+3. **内容提取失败**: 
+   - 尝试其他选择器
+   - 或提供基于项目规范的通用实现
+
+---
+
+**最后更新**: 2026年
+**维护者**: MalongGuo
+**Email**: linuxc2012@163.com

@@ -1,0 +1,82 @@
+<template>
+  <view class="wrapper">
+    <view v-if="space" :style="{ height: heightWrap + 'px' }" style="opacity: 0"></view>
+    <view class="ux-header" :style="{ background: background }">
+      <ux-status-bar :background="'transparent'"></ux-status-bar>
+      <view
+        :style="{
+          height: internalHeight + 'px',
+          zIndex: zIndex
+        }"
+        class=""
+      >
+        <view class="ux-flex ux-rows ux-flex1 ux-align-items-center">
+          <view class="ux-flex1" style="padding-left: 30rpx">
+            <slot name="left"></slot>
+          </view>
+          <view class="ux-flex1">
+            <slot></slot>
+          </view>
+          <view class="ux-flex1" style="padding-right: 30rpx">
+            <slot name="right"></slot>
+          </view>
+          <!-- #ifdef MP-WEIXIN -->
+          <view style="width: 180rpx"></view>
+          <!-- #endif -->
+        </view>
+      </view>
+    </view>
+  </view>
+</template>
+<script lang="uts">
+import uxStatusBar from "../ux-status-bar/ux-status-bar.uvue";
+export default {
+  name: "ux-header",
+  components: {
+    uxStatusBar
+  },
+  props: {
+    height: { type: Number, default: 0 },
+    zIndex: { type: Number, default: 999 },
+    space: { type: Boolean, default: true },
+    statusBarBg: { type: String, default: "#3888FF" },
+    background: { type: String, default: "#3888FF" }
+  },
+  data() {
+    return {
+      heightWrap: 0,
+      internalHeight: 0
+    };
+  },
+  mounted: function () {
+    if (this.height == 0) {
+      let systemInfo = uni.getSystemInfoSync();
+      let height = systemInfo.platform == "ios" ? 88 : 96;
+      this.internalHeight = uni.rpx2px(height);
+    } else {
+      this.internalHeight = uni.rpx2px(this.height);
+    }
+
+    let windowsInfo = uni.getWindowInfo();
+    this.heightWrap = windowsInfo.statusBarHeight + this.internalHeight;
+  },
+  methods: {}
+};
+</script>
+<style scoped>
+.ux-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.wrapper {
+  z-index: 999;
+}
+.ux-align-items-stretch {
+  align-items: stretch;
+}
+</style>

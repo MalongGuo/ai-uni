@@ -1,0 +1,541 @@
+# UXUI 样式类知识库
+
+本文档记录了项目中可用的所有样式类，这些样式类在 `App.uvue` 中通过以下文件导入：
+
+- `@/uni_modules/unix-ui/uxui.scss` - Unix-UI 框架核心样式
+- `@/uni_modules/vk-uview-ui/index.scss` - VK-UView-UI 组件库样式
+- `@/uxui.scss` - 项目自定义样式
+
+## 一、布局类 (Flex Layout)
+
+### Unix-UI Flex 容器
+
+- `.ux-flex` - 启用 flex 布局
+- `.ux-row` / `.ux-rows` - 横向排列 (flex-direction: row)
+- `.ux-column` - 纵向排列 (flex-direction: column)
+- `.ux-wrap` - 横向排列且允许换行
+- `.ux-nowrap` - 横向排列且不换行
+
+### Unix-UI Flex 对齐
+
+- `.ux-space-around` - 两端对齐，项目间间距相等
+- `.ux-space-between` - 两端对齐，项目间间距相等
+- `.ux-justify-content-start` - 主轴起点对齐
+- `.ux-justify-content-center` - 主轴居中对齐
+- `.ux-justify-content-end` - 主轴终点对齐
+- `.ux-align-items-start` - 交叉轴起点对齐
+- `.ux-align-items-center` - 交叉轴居中对齐
+- `.ux-align-items-end` - 交叉轴终点对齐
+
+### Unix-UI Flex 属性
+
+- `.ux-flex1` - flex: 1 (占据剩余空间)
+- `.ux-flex-shrink1` - flex-shrink: 1 (允许收缩)
+
+### VK-UView-UI Flex 布局
+
+- `.u-flex` - 横向 flex 布局 (默认 align-items: center)
+- `.u-flex-wrap` - 允许换行
+- `.u-flex-nowrap` - 不换行
+- `.u-flex-col` - 纵向 flex 布局
+- `.u-col-center` - 交叉轴居中对齐
+- `.u-col-top` - 交叉轴起点对齐
+- `.u-col-bottom` - 交叉轴终点对齐
+- `.u-row-center` - 主轴居中对齐
+- `.u-row-left` - 主轴起点对齐
+- `.u-row-right` - 主轴终点对齐
+- `.u-row-between` - 主轴两端对齐 (space-between)
+- `.u-row-around` - 主轴环绕对齐 (space-around)
+- `.u-flex-0` 到 `.u-flex-12` - flex 等分值 (0-12)
+
+## 二、间距类 (Spacing)
+
+### Unix-UI 外边距 (Margin)
+
+- `.ux-margin` - 四周外边距 (30rpx)
+- `.ux-mt` - 上外边距
+- `.ux-mb` - 下外边距
+- `.ux-ml` - 左外边距
+- `.ux-mr` - 右外边距
+- `.ux-margin-large` - 四周大外边距 (50rpx)
+- `.ux-mt-large` / `.ux-mb-large` / `.ux-ml-large` / `.ux-mr-large` - 大尺寸单边外边距
+- `.ux-margin-small` - 四周小外边距 (16rpx)
+- `.ux-mt-small` / `.ux-mb-small` / `.ux-ml-small` / `.ux-mr-small` - 小尺寸单边外边距
+
+### Unix-UI 内边距 (Padding)
+
+- `.ux-padding` - 四周内边距 (30rpx)
+- `.ux-pt` - 上内边距
+- `.ux-pb` - 下内边距
+- `.ux-pl` - 左内边距
+- `.ux-pr` - 右内边距
+- `.ux-padding-large` - 四周大内边距 (50rpx)
+- `.ux-pt-large` / `.ux-pb-large` / `.ux-pl-large` / `.ux-pr-large` - 大尺寸单边内边距
+- `.ux-padding-small` - 四周小内边距 (16rpx)
+- `.ux-pt-small` / `.ux-pb-small` / `.ux-pl-small` / `.ux-pr-small` - 小尺寸单边内边距
+
+### VK-UView-UI 间距 (支持 0-80rpx, 仅双数和能被5整除的数)
+
+**外边距:**
+
+- `.u-margin-{数值}` / `.u-m-{数值}` - 四周外边距 (如: `.u-m-30`, `.u-margin-30`)
+- `.u-m-{方向}-{数值}` - 单边外边距 (如: `.u-m-l-30` 左外边距)
+  - `l` = left, `t` = top, `r` = right, `b` = bottom
+- `.u-margin-{方向}-{数值}` - 完整写法 (如: `.u-margin-left-30`)
+
+**内边距:**
+
+- `.u-padding-{数值}` / `.u-p-{数值}` - 四周内边距 (如: `.u-p-30`, `.u-padding-30`)
+- `.u-p-{方向}-{数值}` - 单边内边距 (如: `.u-p-l-30` 左内边距)
+- `.u-padding-{方向}-{数值}` - 完整写法 (如: `.u-padding-left-30`)
+
+**示例:** `.u-m-0`, `.u-m-2`, `.u-m-5`, `.u-m-10`, `.u-m-15`, `.u-m-20`, `.u-m-30`, `.u-m-40`, `.u-m-50`, `.u-m-60`, `.u-m-70`, `.u-m-80`
+
+## 三、文本样式类 (Text Styles)
+
+### Unix-UI 文本颜色
+
+- `.ux-primary-text` - 主文本颜色 (使用主题变量)
+- `.ux-secondary-text` - 次要文本颜色
+- `.ux-third-text` - 第三级文本颜色
+- `.ux-color-primary` / `.ux-primary-color` - 主题色文本
+- `.ux-color-white` - 白色文本
+- `.ux-color-black` - 黑色文本
+- `.ux-color-black1` / `.ux-color-black2` / `.ux-color-black3` - 不同深度的黑色
+
+### Unix-UI 文本尺寸
+
+- `.ux-text` - 标准文本 (30rpx)
+- `.ux-text-small` - 小文本 (24rpx)
+- `.ux-h1` - 标题1 (60rpx)
+- `.ux-h2` - 标题2 (50rpx)
+- `.ux-h3` - 标题3 (40rpx)
+- `.ux-h4` - 标题4 (36rpx)
+- `.ux-h5` - 标题5 (32rpx)
+- `.ux-h6` - 标题6 (30rpx)
+
+### Unix-UI 文本对齐
+
+- `.ux-text-left` - 左对齐
+- `.ux-text-center` - 居中对齐
+- `.ux-text-right` - 右对齐
+
+### Unix-UI 文本修饰
+
+- `.ux-bold` - 粗体
+- `.ux-italic` - 斜体
+- `.ux-ellipsis` - 单行省略号
+- `.ux-line1` / `.ux-line2` / `.ux-line3` / `.ux-line4` / `.ux-line5` - 多行文本限制
+
+### VK-UView-UI 文本尺寸
+
+- `.u-font-xs` - 超小字体 (22rpx)
+- `.u-font-sm` - 小字体 (26rpx)
+- `.u-font-md` - 中等字体 (28rpx)
+- `.u-font-lg` - 大字体 (30rpx)
+- `.u-font-xl` - 超大字体 (34rpx)
+- `.u-font-9` 到 `.u-font-19` - px 单位字体 (9px-19px)
+- `.u-font-20` 到 `.u-font-40` - rpx 单位字体 (20rpx-40rpx)
+
+### VK-UView-UI 文本对齐
+
+- `.u-text-left` - 左对齐
+- `.u-text-center` - 居中对齐
+- `.u-text-right` - 右对齐
+
+### VK-UView-UI 文本行数限制
+
+- `.u-line-1` - 单行省略号
+- `.u-line-2` - 2行省略号
+- `.u-line-3` - 3行省略号
+- `.u-line-4` - 4行省略号
+- `.u-line-5` - 5行省略号
+
+## 四、背景色类 (Background Colors)
+
+### 主题背景
+
+- `.ux-bg-primary` - 主题色背景
+- `.ux-bg-transparent` - 透明背景
+- `.ux-page-color` - 页面背景色 (使用主题变量)
+
+### 基础颜色背景
+
+- `.ux-bg-white` - 白色背景
+- `.ux-bg-black` - 黑色背景
+- `.ux-bg-black1` / `.ux-bg-black2` / `.ux-bg-black3` - 不同深度的黑色背景
+- `.ux-bg-black-opacity1` 到 `.ux-bg-black-opacity8` - 黑色半透明背景 (0.1-0.8)
+
+### 灰色系背景
+
+- `.ux-bg-grey` / `.ux-bg-grey1` 到 `.ux-bg-grey7` - 不同深度的灰色背景
+
+### 彩色背景
+
+- `.ux-bg-red` / `.ux-bg-red1` / `.ux-bg-red2` / `.ux-bg-red3` - 红色系
+- `.ux-bg-pink` / `.ux-bg-pink1` / `.ux-bg-pink2` / `.ux-bg-pink3` - 粉色系
+- `.ux-bg-orange` / `.ux-bg-orange1` / `.ux-bg-orange2` / `.ux-bg-orange3` - 橙色系
+- `.ux-bg-yellow` / `.ux-bg-yellow1` / `.ux-bg-yellow2` / `.ux-bg-yellow3` - 黄色系
+- `.ux-bg-green` / `.ux-bg-green1` 到 `.ux-bg-green7` - 绿色系
+- `.ux-bg-blue` / `.ux-bg-blue1` 到 `.ux-bg-blue7` - 蓝色系
+- `.ux-bg-purple` / `.ux-bg-purple1` / `.ux-bg-purple2` / `.ux-bg-purple3` - 紫色系
+- `.ux-bg-cyan` / `.ux-bg-cyan1` / `.ux-bg-cyan2` / `.ux-bg-cyan3` - 青色系
+- `.ux-bg-teal` / `.ux-bg-teal1` / `.ux-bg-teal2` / `.ux-bg-teal3` - 水鸭色系
+- `.ux-bg-bluegrey` / `.ux-bg-bluegrey1` 到 `.ux-bg-bluegrey6` - 蓝灰色系
+- `.ux-bg-brown` / `.ux-bg-brown1` / `.ux-bg-brown2` / `.ux-bg-brown3` - 棕色系
+
+## 五、边框类 (Borders)
+
+### Unix-UI 边框样式
+
+- `.ux-border` - 四周边框 (1px solid, 使用主题边框色)
+- `.ux-border-l` - 左边框
+- `.ux-border-r` - 右边框
+- `.ux-border-t` - 上边框
+- `.ux-border-b` - 下边框
+- `.ux-noborder` - 无边框
+
+### Unix-UI 圆角
+
+- `.ux-border-radius-small` - 小圆角 (6rpx)
+- `.ux-border-radius` - 标准圆角 (10rpx)
+- `.ux-border-radius-large` - 大圆角 (20rpx)
+
+### VK-UView-UI 边框 (Retina 屏幕下的 1px 边框)
+
+- `.u-border` - 四周边框
+- `.u-border-top` - 上边框
+- `.u-border-bottom` - 下边框
+- `.u-border-left` - 左边框
+- `.u-border-right` - 右边框
+- `.u-border-top-bottom` - 上下边框
+
+## 六、定位类 (Position)
+
+### Unix-UI 定位
+
+- `.ux-relative` - 相对定位
+- `.ux-absolute` - 绝对定位
+- `.ux-fixed` - 固定定位
+- `.ux-top` - top: 0
+- `.ux-bottom` - bottom: 0
+- `.ux-left` - left: 0
+- `.ux-right` - right: 0
+
+### VK-UView-UI 定位
+
+- `.u-relative` / `.u-rela` - 相对定位
+- `.u-absolute` / `.u-abso` - 绝对定位
+
+## 七、按钮类 (Buttons)
+
+### 基础按钮 (项目自定义样式 @/uxui.scss)
+
+- `.ux-button` - 基础按钮样式
+  - 默认: 透明背景 (`background-color: transparent`), 主题色边框和文字 (`color: var(--theme-type-primary)`, `border: 1rpx solid var(--theme-type-primary)`)
+  - `.ux-button.primary` 或 `class="ux-button primary"`: 主题色背景, 白色文字
+  - `.ux-button.warn` 或 `class="ux-button warn"`: 警告色背景, 白色文字
+  - 注意: 在项目自定义的 `uxui.scss` 中, 按钮样式使用 class 修饰符, 而不是 `type` 属性
+
+### 按钮尺寸 (Unix-UI 框架)
+
+- `.ux-button-text` - 按钮文字样式 (30rpx, 82rpx 行高)
+- `.ux-button-text-mini` - 迷你按钮文字样式 (22rpx, 66rpx 行高)
+- `.ux-button-mini` - 迷你按钮 (66rpx 高度)
+
+### 按钮使用示例
+
+```vue
+<!-- 默认按钮 -->
+<button class="ux-button">默认按钮</button>
+
+<!-- 主要按钮 (使用 class 修饰符) -->
+<button class="ux-button primary">主要按钮</button>
+
+<!-- 警告按钮 (使用 class 修饰符) -->
+<button class="ux-button warn">警告按钮</button>
+
+<!-- 结合其他样式类 -->
+<button class="ux-button ux-border primary">带边框的主要按钮</button>
+```
+
+## 八、表单类 (Forms)
+
+- `.ux-form-item` - 表单项容器 (横向 flex 布局)
+- `.ux-form-label` - 表单标签 (130rpx 宽, 80rpx 高)
+- `.ux-form-icon` - 表单图标 (60rpx 尺寸)
+- `.ux-form-body` - 表单内容区 (flex: 1)
+- `.ux-form-input` - 表单输入框样式
+- `.ux-textarea` - 文本域样式
+- `.ux-check-item` - 复选框/单选框项
+- `.ux-check-item-y` - 纵向复选框项
+
+## 九、列表类 (Lists)
+
+### 基础列表
+
+- `.ux-list-items` - 列表项容器 (横向 flex, 居中对齐)
+- `.ux-list-title` - 列表标题容器
+- `.ux-list-icon` - 列表图标 (80rpx 尺寸)
+- `.ux-list-image` - 列表图片 (80rpx 圆形)
+- `.ux-list-body` - 列表内容区 (flex: 1)
+- `.ux-list-one-line` - 单行列表项 (60rpx 高度)
+- `.ux-list-title-text` - 列表标题文字 (28rpx)
+- `.ux-list-title-desc` / `.ux-list-body-desc` - 列表描述文字 (22rpx)
+- `.ux-list-arrow-right` - 右箭头图标 (50rpx)
+
+### 卡片列表
+
+- `.ux-card-list` - 卡片列表容器 (横向 flex, 换行, 两端对齐)
+- `.ux-card-item` - 卡片项 (330rpx 宽)
+- `.ux-card-img` - 卡片图片 (330rpx × 190rpx)
+- `.ux-card-title` - 卡片标题
+- `.ux-card-desc` - 卡片描述
+- `.ux-card-tip` - 卡片标签 (68rpx × 40rpx, 绝对定位)
+- `.ux-card-mask-title` - 卡片遮罩标题 (底部绝对定位)
+
+## 十、其他组件类
+
+### 图标
+
+- `.ux-icon` / `.ux-icons` - 图标字体 (font-family: uxui)
+
+### 徽章角标
+
+- `.ux-badge` - 徽章 (38rpx 高度, 圆角)
+- `.ux-badge-absolute` - 绝对定位徽章 (右上角)
+- `.ux-badge-point` - 点状徽章 (20rpx 圆形, 红色)
+- `.ux-badge-gender` - 性别徽章 (38rpx 圆形)
+
+### 折叠面板
+
+- `.ux-accordion-title` - 折叠面板标题 (25rpx 内边距)
+- `.ux-accordion-item` - 折叠面板项 (25rpx 内边距)
+- `.ux-accordion-text` - 折叠面板文字 (30rpx, 50rpx 行高)
+- `.ux-accordion-icon` - 折叠面板图标 (32rpx, 50rpx 行高)
+
+### 标题行
+
+- `.ux-title-line` - 标题分割线 (50rpx 宽, 1px 高)
+- `.ux-title-text` - 标题文字 (60rpx 行高)
+- `.ux-title-icon` - 标题图标 (50rpx 宽, 32rpx 字体)
+
+### 步进器
+
+- `.ux-step-box-button` - 步进器按钮 (60rpx 尺寸, 38rpx 字体)
+- `.ux-step-box-input` - 步进器输入框 (60rpx 宽, 28rpx 字体)
+
+### 宫格布局
+
+- `.ux-grid` - 宫格容器 (横向 flex, 换行)
+- `.ux-grid-item` - 宫格项 (137rpx 宽, 纵向 flex)
+- `.ux-grid-icon` - 宫格图标 (80rpx 高度, 68rpx 字体)
+- `.ux-grid-icon-img` - 宫格图标图片 (80rpx 方形, 20rpx 圆角)
+- `.ux-grid-text` - 宫格文字 (50rpx 行高, 24rpx 字体)
+
+### 底部操作表
+
+- `.ux-action-sheet-title` - 操作表标题 (居中, 28rpx, 100rpx 高度, 粗体)
+- `.ux-action-sheet-item` - 操作表项 (88rpx 行高, 居中, 28rpx)
+
+### 滚动区域
+
+- `.ux-scroll-x` - 横向滚动容器 (横向 flex, 隐藏溢出)
+
+### Picker View
+
+- `.ux-picker-view` - 选择器视图 (750rpx 宽, 320px 高, 横向 flex)
+- `.ux-picker-view-column` - 选择器列 (flex: 1)
+- `.ux-picker-view-item` - 选择器项 (50px 高度)
+- `.ux-picker-view-text` - 选择器文字 (居中, 50px 高度和行高)
+
+### 横向公告
+
+- `.ux-box-items` - 横向公告容器 (flex: 1)
+- `.ux-box-item` - 横向公告项 (横向 flex, 居中)
+- `.ux-box-line` - 分割线 (1px 宽, 50rpx 高, 右边框)
+- `.ux-box-ml` - 左边距 (5rpx)
+- `.ux-box-footer-text` - 底部文字 (24rpx, 居中)
+
+## 十一、工具类 (Utilities)
+
+### 透明度
+
+- `.ux-opacity-0` 到 `.ux-opacity-10` - 透明度 0.0 到 1.0 (步进 0.1)
+
+### 阴影
+
+- `.ux-box-shadow` - 盒子阴影 (0px 2px 12rpx rgba(0,0,0,0.2))
+
+### 点击效果
+
+- `.ux-tap` - 点击背景色 (使用主题点击色)
+
+### 主体结构
+
+- `.ux-body` - 主体容器 (左右内边距 30rpx)
+
+### 安全区域 (项目自定义样式 @/uxui.scss)
+
+- `.ux-safe-bottom` - 底部安全区域 (padding-bottom 使用 CSS 变量 `--uni-safe-area-inset-bottom`)
+- `.ux-fixed-bottom` - 固定底部容器
+  - `position: fixed`
+  - 适配安全区域: `left: var(--uni-safe-area-inset-left)`, `right: var(--uni-safe-area-inset-right)`, `bottom: var(--uni-safe-area-inset-bottom)`
+  - `padding-bottom: var(--uni-safe-area-inset-bottom)`
+  - `align-items: center`
+  - 适用于固定在底部的操作栏、导航栏等场景
+
+## 十二、VK-UView-UI 主题颜色类
+
+### 主题类型颜色 (文本)
+
+- `.u-type-primary` - 主题色文本
+- `.u-type-warning` - 警告色文本
+- `.u-type-success` - 成功色文本
+- `.u-type-error` - 错误色文本
+- `.u-type-info` - 信息色文本
+
+### 主题类型颜色 (背景)
+
+- `.u-type-primary-bg` - 主题色背景
+- `.u-type-warning-bg` - 警告色背景
+- `.u-type-success-bg` - 成功色背景
+- `.u-type-error-bg` - 错误色背景
+- `.u-type-info-bg` - 信息色背景
+
+### 主题类型浅色 (文本)
+
+- `.u-type-primary-light` - 主题色浅色文本
+- `.u-type-warning-light` - 警告色浅色文本
+- `.u-type-success-light` - 成功色浅色文本
+- `.u-type-error-light` - 错误色浅色文本
+- `.u-type-info-light` - 信息色浅色文本
+
+### 主题类型浅色 (背景)
+
+- `.u-type-primary-light-bg` - 主题色浅色背景
+- `.u-type-warning-light-bg` - 警告色浅色背景
+- `.u-type-success-light-bg` - 成功色浅色背景
+- `.u-type-error-light-bg` - 错误色浅色背景
+- `.u-type-info-light-bg` - 信息色浅色背景
+
+### 主题类型深色 (文本)
+
+- `.u-type-primary-dark` - 主题色深色文本
+- `.u-type-warning-dark` - 警告色深色文本
+- `.u-type-success-dark` - 成功色深色文本
+- `.u-type-error-dark` - 错误色深色文本
+- `.u-type-info-dark` - 信息色深色文本
+
+### 主题类型深色 (背景)
+
+- `.u-type-primary-dark-bg` - 主题色深色背景
+- `.u-type-warning-dark-bg` - 警告色深色背景
+- `.u-type-success-dark-bg` - 成功色深色背景
+- `.u-type-error-dark-bg` - 错误色深色背景
+- `.u-type-info-dark-bg` - 信息色深色背景
+
+### 主题类型禁用 (文本)
+
+- `.u-type-primary-disabled` - 主题色禁用文本
+- `.u-type-warning-disabled` - 警告色禁用文本
+- `.u-type-success-disabled` - 成功色禁用文本
+- `.u-type-error-disabled` - 错误色禁用文本
+- `.u-type-info-disabled` - 信息色禁用文本
+
+### 文本颜色
+
+- `.u-main-color` - 主文本颜色
+- `.u-content-color` - 内容文本颜色
+- `.u-tips-color` - 提示文本颜色
+- `.u-light-color` - 浅色文本颜色
+
+## 十三、VK-UView-UI 工具类
+
+### 图标包装
+
+- `.u-icon-wrap` - 图标外层包装 (用于更好的垂直居中)
+
+### 点击反馈
+
+- `.u-hover-class` - 点击反馈类 (透明度 0.6)
+- `.u-cell-hover` - 单元格点击反馈 (背景色 #f7f8f9)
+
+### 清除浮动
+
+- `.u-clearfix` / `.clearfix` - 清除浮动
+
+### 按钮重置
+
+- `.u-reset-button` - 重置按钮所有默认样式
+
+### iOS 样式修复
+
+- `.u-fix-ios-appearance` - 去除 webkit 的默认样式
+
+### 安全区域
+
+- `.safe-area-inset-bottom` - iPhoneX 底部安全区
+
+### NVUE 重置
+
+- `.u-reset-nvue` - 重置 nvue 的默认 flex 样式
+
+## 十四、主题类 (Themes)
+
+项目支持以下主题类，可通过在根元素添加类名切换主题：
+
+- `.theme-blue` - 蓝色主题 (默认)
+- `.theme-red` - 红色主题
+- `.theme-pink` - 粉色主题
+- `.theme-green` - 绿色主题
+- `.theme-purple` - 紫色主题
+- `.theme-orange` - 橙色主题
+- `.theme-dark` - 深色主题
+
+### 项目自定义主题类 (@/uxui.scss)
+
+- `.wrapper` - 扩展 `.theme-blue` 主题 (用于测试或默认主题应用, `@extend .theme-blue`)
+
+## 十五、项目自定义样式总结 (@/uxui.scss)
+
+项目在 `uxui.scss` 中自定义了以下样式类，这些样式会覆盖或补充框架的默认样式：
+
+1. **按钮样式** - 详见"七、按钮类 (Buttons)"章节
+   - `.ux-button` 及其修饰符 `.primary` 和 `.warn`
+
+2. **安全区域适配** - 详见"十一、工具类 (Utilities)"中的"安全区域"章节
+   - `.ux-safe-bottom` - 底部安全区域适配
+   - `.ux-fixed-bottom` - 固定底部容器
+
+3. **主题包装类** - 详见"十四、主题类 (Themes)"章节
+   - `.wrapper` - 主题包装类
+
+## 使用示例
+
+```vue
+<template>
+  <view class="ux-flex ux-column ux-padding">
+    <text class="ux-h1 ux-primary-text ux-bold">标题</text>
+    <text class="ux-text ux-secondary-text">内容文本</text>
+    <!-- 主要按钮: 使用 class 修饰符 -->
+    <button class="ux-button primary">主要按钮</button>
+    <!-- 默认按钮 -->
+    <button class="ux-button">默认按钮</button>
+    <!-- 警告按钮: 使用 class 修饰符 -->
+    <button class="ux-button warn">警告按钮</button>
+    <!-- 固定底部容器 -->
+    <view class="ux-fixed-bottom">
+      <button class="ux-button primary">底部按钮</button>
+    </view>
+  </view>
+</template>
+```
+
+## 注意事项
+
+1. **文字样式**: 文字样式类 (color, font-size) 只能设置在 `<text>` 或 `<button>` 组件上
+2. **布局**: 仅使用 flex 布局，禁用浮动和网格布局
+3. **单位**: 优先使用 rpx 单位，除非需要根据屏幕宽度变化才使用 rpx
+4. **主题**: 使用主题相关的类会自动适配当前主题颜色
+5. **安全区域**: 在 APP 平台使用 `.ux-safe-bottom` 适配底部安全区域

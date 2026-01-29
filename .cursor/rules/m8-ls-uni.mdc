@@ -1,0 +1,332 @@
+---
+alwaysApply: true
+---
+
+# 页面容器规范
+
+## 概述
+
+本文档定义了项目中页面容器的完整使用规范,包括页面类型区分、容器样式类使用、主题配置继承等核心规范。适用于所有新页面的生成和现有页面的维护,确保项目页面结构的一致性和可维护性。
+
+**规范范围**:
+
+- 页面类型: 普通页面 vs 单页面 (`single-page`)
+- 容器样式: `.wrapper` 类 (必须) 和 `.ux-no-wrapper` 类 (可选)
+- 主题配置: 通过 `wrapper` 类继承主题样式和背景色
+- 命名规范: 页面根容器命名格式
+- Padding 控制: 标准内边距 vs 全屏宽度
+
+## 核心要求
+
+### ⚠️ 强制要求
+
+**生成页面时,页面根容器必须包含 `wrapper` 类**
+
+**原因**:
+
+- 继承主题样式配置 (`.theme-ls-user`)
+- 设置白色背景 (`.ux-bg-white`)
+- 确保样式一致性和可维护性
+
+## 快速参考
+
+### 页面类型判断
+
+| 用户指令     | 页面格式 | 模板                                                |
+| ------------ | -------- | --------------------------------------------------- |
+| "生成页面"   | 普通页面 | `<view class="{页面名}-page wrapper">`              |
+| "生成单页面" | 单页面   | `<single-page><view class="{页面名}-page wrapper">` |
+
+### 标准模板
+
+**普通页面 - 标准格式** (有左右内边距):
+
+```vue
+<template>
+  <view class="{页面名}-page wrapper">
+    <!-- 页面内容 -->
+  </view>
+</template>
+```
+
+**普通页面 - 全屏格式** (无左右内边距):
+
+```vue
+<template>
+  <view class="{页面名}-page wrapper ux-no-wrapper">
+    <!-- 页面内容 -->
+  </view>
+</template>
+```
+
+**单页面 - 标准格式** (有左右内边距):
+
+```vue
+<template>
+  <single-page>
+    <view class="{页面名}-page wrapper">
+      <!-- 页面内容 -->
+    </view>
+  </single-page>
+</template>
+```
+
+**单页面 - 全屏格式** (无左右内边距):
+
+```vue
+<template>
+  <single-page>
+    <view class="{页面名}-page wrapper ux-no-wrapper">
+      <!-- 页面内容 -->
+    </view>
+  </single-page>
+</template>
+```
+
+## 样式定义
+
+### `.wrapper` 类
+
+**定义位置**: `@/uxui.scss`
+
+```scss
+.wrapper {
+  @extend .theme-ls-user;
+  @extend .ux-bg-white;
+  padding: 0 30rpx;
+}
+```
+
+**作用**:
+
+- 继承主题样式 (`.theme-ls-user`)
+- 设置白色背景 (`.ux-bg-white`)
+- 设置左右内边距为 30rpx
+
+### `.ux-no-wrapper` 类
+
+**定义位置**: `@/uxui.scss`
+
+```scss
+.ux-no-padding,
+.ux-no-wrapper {
+  padding: 0 !important;
+}
+```
+
+**作用**:
+
+- 移除所有内边距 (使用 `!important` 覆盖)
+- 与 `.ux-no-padding` 功能相同,可互换使用
+
+## 使用规范
+
+### 1. 页面类型
+
+#### 普通页面 (默认)
+
+**触发条件**: 用户说"生成页面" 或 "创建页面"
+
+**结构**: 直接使用 `view` 作为根容器,不使用 `single-page` 组件
+
+```vue
+<template>
+  <view class="home-page wrapper">
+    <!-- 页面内容 -->
+  </view>
+</template>
+```
+
+#### 单页面 (特殊需求)
+
+**触发条件**: 用户说"生成单页面" 或 "创建单页面"
+
+**结构**: 使用 `single-page` 组件包裹,内部使用 `view` 作为内容容器
+
+```vue
+<template>
+  <single-page>
+    <view class="login-page wrapper">
+      <!-- 页面内容 -->
+    </view>
+  </single-page>
+</template>
+```
+
+**`single-page` 组件说明**:
+
+- 位置: `@/components/single-page/single-page.uvue`
+- 作用: 提供滚动容器 (`scroll-view`) 和主题样式 (`.theme`)
+- 特性: 支持滚动事件、bounce 效果、回到顶部等功能
+- 适用场景: 登录页、个人中心、设置页等需要独立滚动容器的页面
+
+### 2. Padding 控制
+
+#### 标准页面 (有左右内边距)
+
+默认情况下,页面有 30rpx 的左右内边距:
+
+```vue
+<view class="home-page wrapper"></view>
+```
+
+#### 全屏页面 (无左右内边距)
+
+需要全屏宽度时,同时使用 `wrapper` 和 `ux-no-wrapper`:
+
+```vue
+<view class="home-page wrapper ux-no-wrapper"></view>
+```
+
+**原因**:
+
+- 保留 `wrapper` 类: 继承主题样式和白色背景
+- 添加 `ux-no-wrapper` 类: 覆盖 `wrapper` 的 padding,实现全屏宽度
+
+### 3. 页面命名规范
+
+页面根容器应遵循以下命名格式:
+
+```
+{页面名}-page wrapper [ux-no-wrapper]
+```
+
+**示例**:
+
+- `home-page wrapper` - 标准首页
+- `order-page wrapper` - 标准订单页
+- `detail-page wrapper ux-no-wrapper` - 全屏详情页
+- `login-page wrapper` (在 `single-page` 内) - 单页面登录页
+
+## 使用场景
+
+### 需要使用 `ux-no-wrapper` 的场景
+
+- 全屏轮播图页面
+- 全屏背景页面
+- 列表页面 (需要全屏宽度)
+- 首页 (某些设计需要全屏宽度)
+
+### 不需要使用 `ux-no-wrapper` 的场景
+
+- 表单页面 (需要左右留白,提升可读性)
+- 详情页面 (文本内容需要左右留白)
+- 设置页面 (列表项需要左右留白)
+
+## 实现原理
+
+### CSS 优先级
+
+`.ux-no-wrapper` 使用 `!important` 声明,确保能够覆盖 `.wrapper` 的 padding:
+
+```scss
+.wrapper {
+  padding: 0 30rpx; /* 优先级较低 */
+}
+
+.ux-no-wrapper {
+  padding: 0 !important; /* 优先级最高,覆盖 wrapper */
+}
+```
+
+### 类组合效果
+
+当同时使用 `wrapper` 和 `ux-no-wrapper` 时,生效的样式:
+
+- ✅ `.theme-ls-user` - 主题样式 (通过 `@extend`)
+- ✅ `.ux-bg-white` - 白色背景 (通过 `@extend`)
+- ✅ `padding: 0 !important` - 无内边距 (`.ux-no-wrapper` 覆盖)
+
+## 注意事项
+
+1. **⚠️ 强制要求**: 生成页面时,页面根容器必须包含 `wrapper` 类
+2. **页面类型判断**:
+   - "生成页面" → 普通页面格式 (不使用 `single-page`)
+   - "生成单页面" → 单页面格式 (使用 `single-page` 包裹)
+3. **不要单独使用 `ux-no-wrapper`**: 必须与 `wrapper` 类配合使用
+4. **不要移除 `wrapper` 类**: 即使需要全屏宽度,也应保留 `wrapper` 类
+5. **命名一致性**: 页面根容器使用 `{页面名}-page` 格式命名
+6. **单页面组件**: `single-page` 内部必须包含 `view` 容器,且该容器必须包含 `wrapper` 类
+
+## 示例代码
+
+### 示例 1: 普通页面 - 标准格式
+
+```vue
+<template>
+  <view class="order-page wrapper">
+    <view class="order-content">
+      <!-- 订单列表,左右有 30rpx 内边距 -->
+    </view>
+  </view>
+</template>
+```
+
+### 示例 2: 普通页面 - 全屏格式
+
+```vue
+<template>
+  <view class="home-page wrapper ux-no-wrapper">
+    <scroll-view class="home-scroll" scroll-y="true">
+      <!-- 首页内容,全屏宽度 -->
+    </scroll-view>
+  </view>
+</template>
+```
+
+### 示例 3: 单页面 - 登录页
+
+```vue
+<template>
+  <single-page>
+    <view class="login-page wrapper">
+      <view class="login-form">
+        <input class="login-input" placeholder="请输入手机号" />
+        <button class="login-button">登录</button>
+      </view>
+    </view>
+  </single-page>
+</template>
+```
+
+### 示例 4: 单页面 - 全屏格式
+
+```vue
+<template>
+  <single-page>
+    <view class="profile-page wrapper ux-no-wrapper">
+      <view class="profile-header">
+        <image class="avatar" src="/static/avatar.png" />
+      </view>
+    </view>
+  </single-page>
+</template>
+```
+
+## AI 生成页面检查清单
+
+### 第一步: 判断页面类型
+
+- [ ] 用户说"生成页面" → 使用普通页面格式 (不使用 `single-page`)
+- [ ] 用户说"生成单页面" → 使用单页面格式 (使用 `single-page` 包裹)
+
+### 第二步: 检查容器结构
+
+- [ ] 页面根容器包含 `wrapper` 类 (强制要求)
+- [ ] 页面根容器使用 `{页面名}-page` 命名格式
+- [ ] 如需全屏宽度,同时添加 `ux-no-wrapper` 类
+- [ ] 不要单独使用 `ux-no-wrapper`,必须与 `wrapper` 配合
+- [ ] 不要省略 `wrapper` 类,即使需要全屏宽度
+- [ ] 单页面格式: `single-page` 内部必须包含 `view` 容器
+
+## 相关样式类
+
+- `.ux-no-padding` - 与 `.ux-no-wrapper` 功能相同,可互换使用
+- `.ux-padding` - 添加四周内边距 (30rpx)
+- `.ux-pl` / `.ux-pr` - 单独设置左右内边距
+
+## 版本信息
+
+- **创建日期**: 2024年11月
+- **适用项目**: uni-starter-x
+- **维护者**: MalongGuo

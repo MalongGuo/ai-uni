@@ -1,0 +1,184 @@
+---
+alwaysApply: true
+---
+
+# Uni-Format 1.0 代码格式化规则
+
+## 概述
+
+基于 uni-starter-x 项目的代码格式化标准，适用于 .uvue 文件的格式化规则。
+
+## HTML 模板格式化规则
+
+### 1. 属性格式化
+
+- **规则**: 单行属性声明
+- **示例**:
+
+  ```html
+  <!-- 错误格式 -->
+  <view class="input-wrapper ux-flex ux-row ux-nowrap ux-align-items-center">
+    <!-- 正确格式 -->
+    <view class="input-wrapper ux-flex ux-row ux-nowrap ux-align-items-center"></view>
+  </view>
+  ```
+
+### 2. 插值表达式格式化
+
+- **规则**: 多行插值表达式保持换行
+- **示例**:
+  ```html
+  <!-- 正确格式 -->
+  <text class="input-label ux-primary-text ux-text">{{ activeTab === "verification" ? "验证码" : "密码" }}</text>
+  ```
+
+### 3. 动态属性格式化
+
+- **规则**: 长属性值保持单行
+- **示例**:
+  ```html
+  <!-- 正确格式 -->
+  :placeholder="activeTab === 'verification' ? '请输入6位验证码' : '请输入密码'"
+  ```
+
+## JavaScript 代码格式化规则
+
+### 1. 缩进规则
+
+- **规则**: 使用 2 空格缩进
+- **示例**:
+  ```javascript
+  // 正确格式
+  export default {
+    name: 'LoginPage',
+    data() {
+      return {
+        activeTab: 'verification' as string,
+        mobileNumber: '' as string
+      }
+    }
+  }
+  ```
+
+### 2. Import 语句格式化
+
+- **规则**: 保持适当的空行间距
+- **示例**:
+  ```javascript
+  // 正确格式
+  import { UXNavItem } from "@/uni_modules/unix-ui/uxts/classes.uts";
+  import { getTheme, setTheme } from "@/store/index.uts";
+  ```
+
+### 3. 方法定义格式化
+
+- **规则**: 方法间保持适当空行
+- **示例**:
+
+  ```javascript
+  // 正确格式
+  methods: {
+    onBack() {
+      uni.navigateBack()
+    },
+
+    switchTab(tab : string) {
+      this.activeTab = tab
+      this.inputValue = ''
+    }
+  }
+  ```
+
+### 4. 条件语句格式化
+
+- **规则**: 复杂条件保持适当换行
+- **示例**:
+  ```javascript
+  // 正确格式
+  if (this.mobileNumber.length !== 11) {
+    uni.showToast({
+      title: "请输入正确的手机号",
+      icon: "none"
+    });
+    return;
+  }
+  ```
+
+## CSS 样式格式化规则
+
+### 1. 类名格式化
+
+- **规则**: 保持类名的简洁性
+- **示例**:
+  ```html
+  <!-- 正确格式 -->
+  <view class="login-button ux-mt-large wrapper"></view>
+  ```
+
+## 特殊规则
+
+### 1. 注释处理
+
+- **规则**: 保持注释的原有位置和格式
+- **示例**:
+  ```javascript
+  // 这里调用获取验证码的API
+  uni.showLoading({ title: "发送中..." });
+  ```
+
+### 2. 字符串处理
+
+- **规则**: 长字符串保持单行，除非超过 120 字符
+- **示例**:
+  ```javascript
+  // 正确格式
+  url: "/uni_modules/uni-id-pages-x/pages/common/webview/webview?url=" +
+    encodeURIComponent("https://example.com/user-agreement");
+  ```
+
+### 3. 数组和对象格式化
+
+- **规则**: 保持适当的换行和缩进
+- **示例**:
+  ```javascript
+  // 正确格式
+  navItems: [
+    new UXNavItem(0, '验证码登录', 0),
+    new UXNavItem(1, '密码登录', 0)
+  ] as UXNavItem[]
+  ```
+
+### 4. Type 类型定义格式化
+
+- **规则**: Type 成员键值之间保留空格，采用 `item : type` 形式
+- **示例**:
+  ```typescript
+  type UserInfo = {
+    id: string;
+    name: string;
+  };
+  ```
+
+## 实施建议
+
+### 1. 工具配置
+
+- 使用 Prettier 或 ESLint 进行自动格式化
+- 配置编辑器自动格式化功能
+
+### 2. 团队协作
+
+- 统一团队成员的格式化工具配置
+- 在代码审查中检查格式化规范
+
+### 3. 持续改进
+
+- 根据项目需要调整格式化规则
+- 定期更新格式化标准
+
+## 版本信息
+
+- **版本**: 1.0
+- **创建日期**: 2024
+- **适用文件**: .uvue, .vue, .ts, .js
+- **基于项目**: uni-starter-x

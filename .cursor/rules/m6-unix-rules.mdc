@@ -1,0 +1,67 @@
+---
+alwaysApply: true
+---
+
+## UTS 类型定义规范
+
+### 嵌套类型字面量限制
+
+1. **禁止使用嵌套类型字面量**
+   - UTS 不支持嵌套的类型字面量定义
+   - 必须将嵌套的类型提取为独立的类型定义
+   - 避免在类型定义中直接嵌套对象类型
+
+2. **错误示例**
+
+   ```uts
+   // ❌ 错误：嵌套类型字面量
+   type RefresherPullingEvent = {
+     detail: {
+       dy: number;
+     };
+   };
+
+   type SwiperChangeEvent = {
+     detail: {
+       current: number;
+     };
+   };
+   ```
+
+3. **正确示例**
+
+   ```uts
+   // ✅ 正确：提取独立类型
+   type RefresherPullingEventDetail = {
+     dy: number;
+   };
+
+   type RefresherPullingEvent = {
+     detail: RefresherPullingEventDetail;
+   };
+
+   type SwiperChangeEventDetail = {
+     current: number;
+   };
+
+   type SwiperChangeEvent = {
+     detail: SwiperChangeEventDetail;
+   };
+   ```
+
+4. **修复步骤**
+   - 识别嵌套的类型字面量（通常在 `detail`、`data` 等字段中）
+   - 为嵌套类型创建独立的类型定义
+   - 在主类型中使用独立类型引用
+   - 确保类型名称清晰且符合命名规范
+
+5. **常见场景**
+   - 事件类型定义（如 `RefresherPullingEvent`、`SwiperChangeEvent`）
+   - API 响应类型定义
+   - 组件 Props 类型定义
+   - 回调函数参数类型定义
+
+6. **注意事项**
+   - 类型名称应使用 PascalCase
+   - 嵌套类型通常以 `Detail`、`Data`、`Params` 等后缀命名
+   - 保持类型定义的层次清晰，便于维护和理解

@@ -1,0 +1,9 @@
+---
+alwaysApply: true
+---
+
+# 图片
+
+1.在需要图片的时候，采用 Pillow 脚本生成临时 Tab 图标，随后用设计稿 ai/设计规范\_slices 中的 PNG 替换。
+
+2.页结构规则：需保持 {页面}-page wrapper 根容器，在没明确需要single-page,禁止在该页外层再嵌 single-page 或滚动组件，避免全页面 scroll-view。

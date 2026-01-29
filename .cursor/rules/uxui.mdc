@@ -1,0 +1,1100 @@
+---
+alwaysApply: true
+---
+# iOS 导航栏组件实现规则
+
+## 概述
+
+本文档总结了实现 iOS 风格导航栏组件的规则和最佳实践，适用于 uni-app x 项目。
+
+**核心要求**:
+- **使用 UTS 语言**: 所有 script 标签使用 `lang="uts"`
+- **CSS 使用 lesscode.work 风格**: 清晰的注释、语义化类名、按功能分组
+- **保留 ux-header 组件**: 使用 `<ux-header>` 自定义元素
+- 所有代码使用 uvue 页面格式
+
+## 核心规则
+
+### 1. 单位转换规则
+
+**重要：1px = 2rpx，即 1rpx = 0.5px**
+
+- 设计稿高度：139px → 代码中使用：278rpx
+- 状态栏高度：44px → 代码中使用：88rpx
+- 按钮尺寸：50px × 50px → 代码中使用：100rpx × 100rpx
+- 字体大小：16px → 代码中使用：32rpx
+
+**转换公式：**
+```uts
+// UTS 中计算 rpx 转 px
+function rpxToPx(rpx: number): number {
+    return rpx * 0.5; // 1px = 2rpx
+}
+```
+
+### 2. HTML 标签规则
+
+**使用 uni-app 风格的标签：**
+
+- ❌ `<div>` → ✅ `<view>`
+- ❌ `<span>` → ✅ `<text>`
+- ✅ 使用自定义元素 `<ux-header>`
+
+**图标元素内容规则：**
+
+当从 Pencil 设计稿转换代码时，图标文本元素可以保留，但内容应该为空：
+
+- ✅ 正确: `<text class="menu-icon-text"></text>` - 保留元素结构，内容为空
+- ❌ 错误: `<text class="menu-icon-text">🔖</text>` - 不应包含 emoji 或文本内容
+
+**原因**:
+- Pencil 设计稿中的图标通常是通过图形路径（path）或背景色实现的
+- 图标样式通过 CSS 类名（如 `menu-icon-blue`）和背景色控制
+- 文本元素保留作为占位符，但内容应该为空，避免显示不必要的文本或 emoji
+
+**示例：**
+```vue
+<template>
+  <ux-header>
+    <view class="ux-flex ux-row ux-align-items-center ux-space-between">
+      <view class="ux-flex ux-row ux-align-items-center">
+        <view hover-class="ux-tap" @tap="onBack">
+          <text class="ux-icon header-icon-button">{{ "\ue643" }}</text>
+        </view>
+      </view>
+      <view class="ux-flex ux-row ux-align-items-center ux-flex1">
+        <text class="ux-text ux-color-white">自定义标题</text>
+      </view>
+      <view class="ux-flex ux-row ux-align-items-center">
+        <view hover-class="ux-tap" @tap="onMessage">
+          <text class="ux-icon header-icon-button">{{ "\ue666" }}</text>
+        </view>
+      </view>
+    </view>
+  </ux-header>
+</template>
+
+<script lang="uts">
+export default {
+  methods: {
+    onBack() {
+      uni.navigateBack();
+    },
+    onMessage() {
+      // 处理消息逻辑
+    }
+  }
+};
+</script>
+```
+
+### 3. CSS 样式控制规则
+
+**关键原则：所有样式由 CSS 控制，不在 UTS 中设置内联样式**
+
+**lesscode.work 风格**: 参考 [lesscode.work 自定义头部导航](https://www.lesscode.work/sections/a0b1e1d718f286da256785464a202247.html) 的实现方式
+
+#### ✅ 正确做法（lesscode.work 风格）：
+
+```scss
+/* ux-header 组件 - 固定定位在页面头部 */
+ux-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 278rpx;
+  z-index: 999;
+  background-color: #3888FF;
+  backdrop-filter: blur(35rpx);
+  -webkit-backdrop-filter: blur(35rpx);
+}
+
+/* 状态栏占位 */
+.status-bar-placeholder {
+  height: 88rpx;
+}
+
+/* 导航栏内容 */
+.nav-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 176rpx;
+  padding: 0 32rpx;
+}
+
+/* 导航按钮 */
+.nav-button {
+  font-size: 34rpx;
+  color: #037ee5;
+}
+```
+
+#### ❌ 错误做法：
+
+```uts
+// ❌ 不要在 UTS 中设置内联样式
+this.$el.style.position = 'fixed';
+this.$el.style.height = '278rpx';
+this.$el.style.width = '100%';
+```
+
+### 4. UTS 实现规则
+
+**ux-header 组件实现（使用 UTS 语言）：**
+
+```vue
+<template>
+  <ux-header>
+    <view v-if="showStatusBar" class="status-bar-placeholder"></view>
+    <view class="nav-content">
+      <!-- 导航栏内容 -->
+    </view>
+  </ux-header>
+</template>
+
+<script lang="uts">
+export default {
+  props: {
+    zIndex: {
+      type: Number,
+      default: 999
+    },
+    showStatusBar: {
+      type: Boolean,
+      default: true
+    }
+  }
+};
+</script>
+
+<style lang="scss">
+/* ux-header 组件 - 固定定位在页面头部 */
+ux-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 278rpx;
+  z-index: 999;
+  background-color: #3888FF;
+  backdrop-filter: blur(35rpx);
+  -webkit-backdrop-filter: blur(35rpx);
+}
+
+/* 状态栏占位 */
+.status-bar-placeholder {
+  height: 88rpx;
+}
+
+/* 导航栏内容 */
+.nav-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 176rpx;
+  padding: 0 32rpx;
+}
+</style>
+```
+
+**关键原则**:
+- **使用 UTS 语言**: 所有 script 标签使用 `lang="uts"`
+- **CSS 使用 lesscode.work 风格**: 清晰的注释、语义化类名、按功能分组
+- 所有样式由 CSS/SCSS 控制，不在 UTS 中设置内联样式
+- 使用 props 传递配置参数
+- 使用 v-if 控制条件渲染
+- **保留 ux-header 组件**: 使用 `<ux-header>` 自定义元素
+
+### 5. Flex 布局工具类
+
+**标准工具类命名：**
+
+```css
+.ux-flex { display: flex; }
+.ux-row { flex-direction: row; }
+.ux-align-items-center { align-items: center; }
+.ux-space-between { justify-content: space-between; }
+.ux-flex1 { flex: 1; }
+.ux-text-center { text-align: center; }
+```
+
+### 6. 交互效果规则
+
+**hover-class 实现：**
+
+uni-app x 原生支持 `hover-class` 属性，无需 JavaScript 处理：
+
+```vue
+<template>
+  <view hover-class="ux-tap" @tap="onTap">
+    <text>点击我</text>
+  </view>
+</template>
+
+<style lang="scss">
+.ux-tap {
+  opacity: 0.6;
+}
+</style>
+```
+
+**事件处理：**
+
+```vue
+<template>
+  <view @tap="onTap" @touchstart="onTouchStart" @touchend="onTouchEnd">
+    <text>交互元素</text>
+  </view>
+</template>
+
+<script lang="uts">
+export default {
+  methods: {
+    onTap() {
+      uni.showToast({
+        title: "点击了",
+        icon: "none"
+      });
+    },
+    onTouchStart() {
+      // 触摸开始
+    },
+    onTouchEnd() {
+      // 触摸结束
+    }
+  }
+};
+</script>
+```
+
+### 7. 设计稿尺寸对照表
+
+| 设计稿值 | rpx 值 | px 值 | 说明 |
+|---------|--------|-------|------|
+| 139px | 278rpx | 139px | 导航栏总高度 |
+| 44px | 88rpx | 44px | 状态栏高度 |
+| 42px | 84rpx | 42px | 导航栏内容高度 |
+| 50px | 100rpx | 50px | 按钮尺寸 |
+| 16px | 32rpx | 16px | 字体大小 |
+| 17px | 34rpx | 17px | 标题字体大小 |
+| 34px | 68rpx | 34px | 大标题字体大小 |
+
+## 文件结构
+
+```
+components/
+└── ux-header/
+    └── ux-header.uvue      # uni-app x 组件（使用 UTS 语言，lesscode.work CSS 风格）
+```
+
+**ux-header 组件文件示例：**
+
+```vue
+<template>
+  <ux-header>
+    <!-- 组件内容 -->
+  </ux-header>
+</template>
+
+<script lang="uts">
+export default {
+  name: 'UxHeader',
+  props: {
+    // 组件属性
+  },
+  methods: {
+    // 组件方法
+  }
+};
+</script>
+
+<style lang="scss">
+/* ux-header 组件 - 固定定位在页面头部 */
+ux-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 278rpx;
+  z-index: 999;
+  background-color: #3888FF;
+}
+</style>
+```
+
+## 实现检查清单
+
+- [ ] 所有 `<div>` 已替换为 `<view>`
+- [ ] 所有 `<span>` 已替换为 `<text>`
+- [ ] **使用 `<ux-header>` 组件**（必须保留）
+- [ ] **使用 UTS 语言**: script 标签使用 `lang="uts"`
+- [ ] **CSS 使用 lesscode.work 风格**: 清晰注释、语义化类名、按功能分组
+- [ ] CSS/SCSS 中使用 rpx 值（必须是偶数）
+- [ ] UTS 中不设置任何内联样式（style 属性）
+- [ ] 高度值符合设计稿（使用 rpx 单位）
+- [ ] 使用 Flex 布局工具类
+- [ ] hover-class 交互效果正常（uni-app x 原生支持）
+- [ ] 事件使用 `@tap` 而不是 `onclick`
+- [ ] 图标使用 Unicode 值格式：`{{ "\ue643" }}`
+- [ ] 状态栏占位正确实现
+
+## 常见错误
+
+### ❌ 错误 1：在 UTS 中设置内联样式
+```uts
+// ❌ 错误
+this.$el.style.height = '278rpx';
+this.$el.style.position = 'fixed';
+```
+
+### ❌ 错误 2：使用 div/span 标签
+```vue
+<!-- ❌ 错误 -->
+<div class="header">...</div>
+<span>文本</span>
+```
+
+### ❌ 错误 3：使用 onclick 而不是 @tap
+```vue
+<!-- ❌ 错误 -->
+<view onclick="handleClick">点击</view>
+```
+
+### ❌ 错误 4：rpx 值为奇数
+```scss
+/* ❌ 错误：rpx 值必须是偶数 */
+height: 17rpx;
+margin: 1rpx;
+```
+
+### ✅ 正确做法
+```vue
+<template>
+  <view class="header" @tap="handleClick">
+    <text>文本内容</text>
+  </view>
+</template>
+
+<script lang="uts">
+export default {
+  methods: {
+    handleClick() {
+      uni.showToast({
+        title: "点击了",
+        icon: "none"
+      });
+    }
+  }
+};
+</script>
+
+<style lang="scss">
+.header {
+  height: 278rpx;
+  margin: 2rpx;
+}
+</style>
+```
+
+## lesscode.work CSS 风格规范
+
+### CSS 组织结构
+
+**lesscode.work 生成的 CSS 特点**:
+- 使用清晰的注释分隔不同功能区域
+- 按组件功能分组组织样式
+- 使用语义化的类名
+
+**示例结构**:
+
+```scss
+/* 导航栏组件 - 固定定位在页面头部 */
+.nav-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  width: 100%;
+  height: 278rpx;
+  z-index: 999;
+  background-color: #3888FF;
+}
+
+/* 状态栏占位 */
+.status-bar-placeholder {
+  height: 88rpx;
+}
+
+/* 导航栏内容区域 */
+.nav-content {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  height: 176rpx;
+  padding: 0 32rpx;
+}
+
+/* 导航按钮 */
+.nav-button {
+  font-size: 34rpx;
+  color: #037ee5;
+}
+```
+
+### CSS 注释规范
+
+**lesscode.work 风格注释**:
+- 使用 `/* 组件名称 - 功能描述 */` 格式
+- 每个主要组件区域都有注释说明
+- 注释简洁明了，说明组件用途
+
+**示例**:
+```scss
+/* 联系人头部 */
+.contact-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 30rpx 0 30rpx 32rpx;
+}
+
+/* 分隔线 */
+.separator {
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin-left: 32rpx;
+}
+```
+
+### 类名命名规范
+
+**lesscode.work 风格类名**:
+- 使用语义化的类名，如 `.nav-header`、`.contact-header`
+- 使用连字符分隔单词
+- 避免使用缩写，保持可读性
+
+**示例**:
+```scss
+.nav-header { }        /* ✅ 正确 */
+.contact-header { }   /* ✅ 正确 */
+.navBtn { }           /* ❌ 错误：使用缩写 */
+.header_nav { }       /* ❌ 错误：使用下划线 */
+```
+
+## 参考资源
+
+- [lesscode.work 自定义头部导航](https://www.lesscode.work/sections/a0b1e1d718f286da256785464a202247.html)
+- iOS Human Interface Guidelines
+- uni-app 官方文档
+
+## 8. rpx 值规范
+
+### ⚠️ 强制要求
+
+**所有 rpx 值必须是偶数**
+
+- ✅ 正确: `30rpx`, `32rpx`, `132rpx`, `66rpx`, `34rpx`
+- ❌ 错误: `17rpx`, `1rpx`, `275rpx` (奇数)
+
+**修复方法**:
+- 奇数 rpx 值需要调整为最接近的偶数
+- 例如: `17rpx` (8.5px) → `18rpx` (9px)
+- 例如: `1rpx` (0.5px) → `2rpx` (1px)
+
+### rpx 值注释规范
+
+**rpx 值不需要注释**
+
+- ✅ 正确: `padding: 30rpx 0 30rpx 32rpx;`
+- ❌ 错误: `padding: 30rpx 0 30rpx 32rpx; /* 15px 0 15px 16px */`
+
+**原因**: 保持代码简洁，rpx 值本身已经足够清晰
+
+## 9. 样式验证和调试规则
+
+### Chrome DevTools 验证
+
+**重要**: 实现页面后，必须使用 Chrome DevTools 验证实际渲染效果
+
+**验证步骤**:
+1. 使用 `chrome-devtools` MCP 工具访问页面
+2. 使用 `take_snapshot` 获取页面结构
+3. 使用 `evaluate_script` 检查实际渲染的样式值
+4. 对比设计稿和实际渲染的差异
+5. 根据实际渲染效果调整代码
+
+**验证内容**:
+- 组件间距 (margin, padding)
+- 字体大小和行高
+- 颜色值
+- 元素尺寸 (width, height)
+- 布局位置 (top, left, right, bottom)
+
+### 设计稿对比
+
+**使用 Pencil MCP 工具对比设计稿**:
+1. 使用 `batch_get` 获取设计稿元素信息
+2. 使用 `get_screenshot` 获取设计稿截图
+3. 对比设计稿中的尺寸、颜色、间距
+4. 确保代码实现与设计稿一致
+
+## 10. 分隔线实现规则
+
+### ⚠️ 核心原则
+
+**分隔线必须通过 CSS 实现，使用 view 元素 + 背景色，不能使用 border**
+
+### 分隔线样式 (lesscode.work 风格)
+
+**标准分隔线样式（带左边距）**:
+```scss
+/* 分隔线 */
+.separator {
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin-left: 32rpx;
+}
+```
+
+**关键规则**:
+- 高度必须是偶数 rpx 值 (如 `2rpx`)
+- 颜色必须匹配设计稿 (`#3c3c434a`)
+- 左边距根据设计稿设置（通常为 `32rpx`）
+- 使用注释说明组件用途
+- 使用 `view` 元素，不能使用 `border` 属性
+
+### 全宽分隔线
+
+**没有左边距的分隔线（填满容器）**:
+```scss
+/* 全宽分隔线 */
+.separator-full {
+  width: 100%;
+  height: 2rpx;
+  background-color: #3c3c434a;
+}
+```
+
+**使用场景**:
+- 列表项之间的分隔线
+- 卡片内部的分隔线
+- 需要填满容器宽度的场景
+
+### 名字分隔线
+
+**名字容器内部的分隔线**:
+```scss
+/* 名字分隔线 */
+.name-separator {
+  width: 100%;
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin: 18rpx 0 18rpx 0;
+}
+```
+
+**注意事项**:
+- 宽度填满容器 (`width: 100%`)
+- 上下间距必须匹配设计稿
+- 间距值必须是偶数 rpx
+- 使用注释说明组件用途
+
+### 分隔线使用场景
+
+1. **列表项分隔线**
+   ```vue
+   <view class="info-item">内容</view>
+   <view class="separator"></view>
+   <view class="info-item">内容</view>
+   ```
+
+2. **名字容器内部分隔线**
+   ```vue
+   <view class="name-container">
+     <text class="name-first">First</text>
+     <view class="name-separator"></view>
+     <text class="name-last">Last</text>
+   </view>
+   ```
+
+3. **卡片内部分隔线**
+   ```vue
+   <view class="card">
+     <view class="card-header">标题</view>
+     <view class="separator-full"></view>
+     <view class="card-body">内容</view>
+   </view>
+   ```
+
+### 分隔线验证规则
+
+1. **高度验证**
+   - 必须使用偶数 rpx 值（如 `2rpx`）
+   - 不能使用奇数 rpx 值（如 `1rpx`、`3rpx`）
+
+2. **颜色验证**
+   - 标准颜色: `#3c3c434a`（iOS 标准分隔线颜色）
+   - 必须与设计稿颜色一致
+   - 使用 Chrome DevTools 验证实际渲染颜色
+
+3. **位置验证**
+   - 左边距必须匹配设计稿（通常为 `32rpx`）
+   - 全宽分隔线必须填满容器（`width: 100%`）
+   - 使用 Chrome DevTools 验证实际位置
+
+4. **间距验证**
+   - 分隔线上下间距必须匹配设计稿
+   - 间距值必须是偶数 rpx
+   - 使用 Chrome DevTools 验证实际间距
+
+### 错误示例
+
+```scss
+/* ❌ 错误: 使用 border 实现分隔线 */
+.separator {
+  border-bottom: 1px solid #3c3c434a;  // ❌ 错误做法
+}
+
+/* ❌ 错误: 高度为奇数 rpx */
+.separator {
+  height: 1rpx;  // ❌ 错误: 必须是偶数
+}
+
+/* ❌ 错误: 使用 div 标签 */
+<div class="separator"></div>  // ❌ 错误: 应使用 view
+```
+
+### 正确示例
+
+```vue
+<template>
+  <view class="info-item">内容</view>
+  <view class="separator"></view>
+  <view class="info-item">内容</view>
+</template>
+
+<style lang="scss">
+/* 分隔线 */
+.separator {
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin-left: 32rpx;
+}
+</style>
+```
+
+### 分隔线实现案例
+
+**Settings 页面分隔线实现**:
+```vue
+<template>
+  <!-- 账户区域 -->
+  <view class="accounts-section">
+    <view class="account-row">Jacob Design</view>
+    <view class="separator"></view>
+    <view class="account-row">Add Account</view>
+  </view>
+
+  <!-- 菜单区域 -->
+  <view class="menu-section">
+    <view class="menu-row">Saved Messages</view>
+    <view class="separator"></view>
+    <view class="menu-row">Recent Calls</view>
+    <view class="separator"></view>
+    <view class="menu-row">Stickers</view>
+  </view>
+</template>
+
+<style lang="scss">
+/* 分隔线 */
+.separator {
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin-left: 32rpx;
+}
+</style>
+```
+
+**关键要点**:
+- 分隔线放置在相邻列表项之间
+- 每个分隔线都是独立的 `view` 元素
+- 分隔线样式统一使用 `.separator` 类
+
+### 分隔线验证方法
+
+**使用 Chrome DevTools 验证分隔线**:
+```javascript
+// 检查分隔线元素
+const separators = document.querySelectorAll('.separator');
+separators.forEach((el, index) => {
+  const styles = window.getComputedStyle(el);
+  const rect = el.getBoundingClientRect();
+  console.log({
+    index: index,
+    height: rect.height,           // 应该接近 1px (2rpx = 1px)
+    backgroundColor: styles.backgroundColor,  // 应该是 rgba(60, 60, 67, 0.29)
+    marginLeft: styles.marginLeft  // 应该接近 16px (32rpx = 16px)
+  });
+});
+```
+
+**验证要点**:
+- 高度验证: 实际渲染高度应该接近 1px（2rpx = 1px）
+- 颜色验证: 背景色应该是 `rgba(60, 60, 67, 0.29)`（对应 `#3c3c434a`）
+- 位置验证: 左边距应该匹配设计稿（通常为 32rpx = 16px）
+- 数量验证: 分隔线数量应该与设计稿一致
+
+### 分隔线检查清单
+
+- [ ] 使用 `view` 元素实现分隔线
+- [ ] 高度使用偶数 rpx 值（如 `2rpx`）
+- [ ] 颜色匹配设计稿 (`#3c3c434a`)
+- [ ] 左边距根据设计稿设置（通常 `32rpx`）
+- [ ] 全宽分隔线使用 `width: 100%`
+- [ ] 使用注释说明组件用途
+- [ ] 使用 Chrome DevTools 验证实际渲染效果
+- [ ] 不使用 `border` 属性实现分隔线
+- [ ] 分隔线放置在相邻列表项之间
+- [ ] 分隔线数量与设计稿一致
+
+## 11. 组件间距规则
+
+### ⚠️ 核心原则
+
+**组件间距必须通过 CSS 的 margin-top 实现，不能使用 JavaScript 动态修改**
+
+### 组件间距检查清单
+
+**实现组件时，必须检查以下间距**:
+- [ ] 组件内部元素之间的间距
+- [ ] 组件之间的间距
+- [ ] 组件与分隔线之间的间距
+- [ ] 分隔线本身的尺寸和位置
+
+**常见问题**:
+- 名字容器内部元素之间缺少间距
+- 信息项与分隔线之间缺少间距
+- 分隔线宽度不匹配设计稿
+- 子元素间距值未根据设计稿精确计算
+
+**修复方法**:
+- 使用 `margin-top` 或 `margin-bottom` 添加间距
+- 检查设计稿中的精确间距值
+- 使用 Chrome DevTools 验证实际渲染效果
+- 根据设计稿精确计算间距值，不能使用估算值
+
+### 间距实现规范
+
+1. **使用 margin-top 属性**
+   - 所有一级容器之间的间距使用 `margin-top`
+   - 间距值必须使用 rpx 单位
+   - 转换规则: 1px = 2rpx（例如: 35px = 70rpx）
+
+2. **直接修改 CSS 文件**
+   - ✅ 正确: 在 `.uvue` 文件的 `<style>` 标签中直接修改
+   - ❌ 错误: 使用 JavaScript 的 `style.marginTop` 动态设置
+   - ❌ 错误: 使用内联样式 `:style` 绑定
+
+3. **间距值规范**
+   - 所有间距值必须是偶数 rpx
+   - 间距值不需要注释说明
+   - 保持间距值的一致性
+
+### 正确示例
+
+```scss
+/* 账户区域 */
+.accounts-section {
+  background-color: #ffffff;
+  margin-top: 70rpx;  // 35px = 70rpx
+}
+
+/* 菜单区域 */
+.menu-section {
+  background-color: #ffffff;
+  margin-top: 70rpx;  // 35px = 70rpx
+}
+```
+
+### 错误示例
+
+```scss
+/* ❌ 错误: 使用 JavaScript 动态设置 */
+<script lang="uts">
+export default {
+  mounted() {
+    const el = document.querySelector('.accounts-section');
+    el.style.marginTop = '70rpx';  // ❌ 错误做法
+  }
+};
+</script>
+
+/* ❌ 错误: 使用内联样式 */
+<view :style="{ marginTop: '70rpx' }">  // ❌ 错误做法
+```
+
+### 间距验证流程
+
+1. **使用 Chrome DevTools 扫描页面**
+   - 使用 `take_snapshot` 获取页面结构
+   - 使用 `evaluate_script` 检查实际渲染的 margin-top 值
+   - 验证间距是否符合设计要求
+
+2. **间距计算验证**
+   ```javascript
+   // 在 Chrome DevTools 中验证间距
+   const profileInfo = document.querySelector('.profile-info');
+   const accountsSection = document.querySelector('.accounts-section');
+   
+   const profileBottom = profileInfo.getBoundingClientRect().bottom;
+   const accountsTop = accountsSection.getBoundingClientRect().top;
+   const spacing = accountsTop - profileBottom;  // 应该等于 margin-top 值
+   ```
+
+3. **设计稿对比**
+   - 使用 Pencil MCP 工具获取设计稿元素位置
+   - 计算设计稿中的间距值
+   - 确保代码实现与设计稿一致
+
+### ⚠️ 禁止使用 gap 属性
+
+**uni-app x 不支持 `gap` 属性，必须使用 margin 实现间距**
+
+**核心规则**:
+- ❌ 禁止使用 `gap` 属性
+- ✅ 使用 `margin-left` 实现横向间距（flex-direction: row）
+- ✅ 使用 `margin-top` 实现纵向间距（flex-direction: column）
+- ✅ 第一个子元素不需要 margin
+- ✅ 其他子元素需要添加相应的 margin
+
+**转换规则**:
+- `gap: 24rpx` (row) → 子元素添加 `margin-left: 24rpx`（第一个子元素除外）
+- `gap: 8rpx` (column) → 子元素添加 `margin-top: 8rpx`（第一个子元素除外）
+
+**正确示例**:
+```scss
+/* ✅ 正确: 移除 gap，在子元素上添加 margin */
+.profile-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  /* gap: 24rpx; ❌ 移除 */
+}
+
+.profile-text {
+  margin-left: 26rpx;  /* ✅ 添加 margin-left */
+}
+
+.arrow-icon {
+  margin-left: 24rpx;  /* ✅ 添加 margin-left */
+}
+
+.profile-text {
+  display: flex;
+  flex-direction: column;
+  /* gap: 8rpx; ❌ 移除 */
+}
+
+.profile-phone,
+.profile-username {
+  margin-top: 8rpx;  /* ✅ 添加 margin-top */
+}
+```
+
+**错误示例**:
+```scss
+/* ❌ 错误: 使用 gap 属性 */
+.profile-header {
+  display: flex;
+  flex-direction: row;
+  gap: 24rpx;  /* ❌ uni-app x 不支持 */
+}
+```
+
+### ⚠️ 间距值必须根据设计稿精确计算
+
+**间距计算方法**:
+
+1. **从设计稿获取元素位置**
+   - **横向间距 (margin-left)**: 获取前一个元素的 x 坐标和宽度，获取当前元素的 x 坐标
+   - **纵向间距 (margin-top)**: 获取前一个元素的 y 坐标和高度，获取当前元素的 y 坐标
+
+2. **计算间距公式**
+   - **横向间距**: `间距 = 当前元素x - 前一个元素x - 前一个元素宽度`
+   - **纵向间距**: `间距 = 当前元素y - 前一个元素y - 前一个元素高度`
+
+3. **转换为 rpx 值**
+   - 设计稿间距（px）× 2 = rpx 值
+   - 确保 rpx 值为偶数
+   - 例如: 15px = 30rpx, 13px = 26rpx, 16px = 32rpx, 35px = 70rpx
+
+4. **实际案例**
+
+   **横向间距 (margin-left)**:
+   - menu-text: icon x: 15, width: 29, text x: 59 → 间距 = 59 - 15 - 29 = 15px = **30rpx**
+   - profile-text: avatar x: 15, width: 66, text x: 94 → 间距 = 94 - 15 - 66 = 13px = **26rpx**
+   - account-name: avatar x: 15, width: 29, text x: 60 → 间距 = 60 - 15 - 29 = 16px = **32rpx**
+
+   **纵向间距 (margin-top)**:
+   - accounts-section: profile-info bottom y + 间距 = accounts-section top y → 间距 = **35px = 70rpx**
+   - menu-section: accounts-section bottom y + 间距 = menu-section top y → 间距 = **35px = 70rpx**
+
+### 间距更新步骤
+
+1. **识别需要更新的元素**
+   - 查找所有使用 `gap` 的容器元素
+   - 查找所有需要设置间距的子元素
+   - 确认间距方向（横向 margin-left 或纵向 margin-top）
+
+2. **从设计稿计算间距值**
+   - 使用 Pencil MCP 工具获取设计稿元素位置
+   - 使用间距计算公式计算 px 值
+   - 转换为 rpx: `rpx = px × 2`
+   - 确保 rpx 值为偶数
+
+3. **更新 CSS 文件**
+   - 在对应的 `.uvue` 文件中找到样式定义
+   - 移除 `gap` 属性
+   - 在子元素上添加 `margin-left` 或 `margin-top` 值
+   - 保存文件并验证
+
+4. **验证更新结果**
+   - 使用 Chrome DevTools 重新扫描页面
+   - 使用验证方法检查实际渲染间距
+   - 确保实际间距与设计稿间距误差 < 1px
+
+### 间距验证方法
+
+**使用 Chrome DevTools 验证间距**:
+
+**验证横向间距 (margin-left)**:
+```javascript
+// 检查子元素的 margin-left 和实际间距
+const menuText = document.querySelector('.menu-text');
+const parent = menuText.parentElement;
+const children = Array.from(parent.children);
+const icon = children[0];
+const text = children[1];
+
+const iconRect = icon.getBoundingClientRect();
+const textRect = text.getBoundingClientRect();
+const actualSpacing = textRect.x - (iconRect.x + iconRect.width);
+
+const styles = window.getComputedStyle(menuText);
+const marginLeftRpx = parseFloat(styles.marginLeft) * 2;
+
+console.log({
+  marginLeftRpx: marginLeftRpx,
+  actualSpacing: actualSpacing,
+  expectedSpacing: 15, // 从设计稿计算
+  correct: Math.abs(actualSpacing - 15) < 1
+});
+```
+
+**验证纵向间距 (margin-top)**:
+```javascript
+// 验证 margin-top 间距
+const profileInfo = document.querySelector('.profile-info');
+const accountsSection = document.querySelector('.accounts-section');
+
+const profileBottom = profileInfo.getBoundingClientRect().bottom;
+const accountsTop = accountsSection.getBoundingClientRect().top;
+const actualSpacing = accountsTop - profileBottom;
+
+const styles = window.getComputedStyle(accountsSection);
+const marginTopRpx = parseFloat(styles.marginTop) * 2;
+
+console.log({
+  marginTopRpx: marginTopRpx,
+  actualSpacing: actualSpacing,
+  expectedSpacing: 35, // 从设计稿计算
+  correct: Math.abs(actualSpacing - 35) < 1
+});
+```
+
+**验证要点**:
+- 实际间距与设计稿间距的误差应 < 1px
+- 使用 `evaluate_script` 验证元素位置和间距
+- 检查 margin 值是否正确转换为 rpx
+
+### 间距计算检查清单
+
+- [ ] 从设计稿获取元素精确位置（x/y 坐标和宽度/高度）
+- [ ] 使用公式计算间距（横向或纵向）
+- [ ] 将 px 值转换为 rpx: `rpx = px × 2`
+- [ ] 确保 rpx 值为偶数
+- [ ] 移除所有 `gap` 属性
+- [ ] 在子元素上添加 `margin-left` 或 `margin-top`
+- [ ] 使用 Chrome DevTools 验证实际渲染间距
+- [ ] 实际间距与设计稿间距误差 < 1px
+
+### 间距检查清单
+
+- [ ] 所有一级容器之间的间距使用 `margin-top`
+- [ ] 间距值使用 rpx 单位（1px = 2rpx）
+- [ ] 间距值必须是偶数
+- [ ] 直接在 CSS 文件中修改，不使用 JavaScript
+- [ ] 使用 Chrome DevTools 验证实际渲染效果
+- [ ] 确保间距值与设计稿一致
+- [ ] **禁止使用 `gap` 属性**
+- [ ] **使用 `margin-left` 或 `margin-top` 实现子元素间距**
+- [ ] **子元素间距必须根据设计稿精确计算，不能使用估算值**
+
+## 版本历史
+
+- v1.6.0 - 2024年11月
+  - 新增: 子元素间距计算规则（根据设计稿精确计算）
+  - 新增: 间距计算公式和验证方法
+  - 新增: 实际案例（menu-text、profile-text、account-name 间距计算）
+  - 完善: 间距检查清单，增加精确计算要求
+  - 强调: 间距值必须根据设计稿精确计算，不能使用估算值
+
+- v1.5.0 - 2024年11月
+  - 新增: 图标元素内容规则（menu-icon-text 内容应为空）
+  - 新增: Pencil 设计稿转换代码时的图标处理规范
+  - 完善: HTML 标签规则，增加图标元素处理说明
+  - 更新: 基于实际项目实现的最佳实践
+
+- v1.4.0 - 2024年11月
+  - 新增: 禁止使用 gap 属性的规则
+  - 新增: gap 到 margin 的转换规则
+  - 新增: 子元素间距实现规范（margin-left/margin-top）
+  - 完善: 间距检查清单，增加 gap 相关检查项
+  - 更新: 基于实际项目实现的最佳实践
+
+- v1.3.0 - 2024年11月
+  - 新增: 分隔线实现案例（基于 Settings 页面）
+  - 新增: 分隔线验证方法（Chrome DevTools）
+  - 新增: 分隔线在列表中的使用场景
+  - 完善: 分隔线检查清单，增加数量和位置验证
+  - 更新: 基于实际项目实现的最佳实践
+
+- v1.2.0 - 2024年11月
+  - 新增: 组件间距管理规则
+  - 新增: margin-top 实现规范
+  - 新增: 间距验证流程
+  - 新增: 间距更新步骤
+  - 强调: 必须直接修改 CSS，不能使用 JavaScript
+
+- v1.1.0 - 2024年11月
+  - 新增: rpx 值必须是偶数的强制要求
+  - 新增: rpx 值不需要注释的规范
+  - 新增: Chrome DevTools 验证规则
+  - 新增: 组件间距检查规则
+  - 新增: 分隔线实现规则
+  - 更新: 基于实际项目经验的最佳实践
+
+- v1.0.0 - 初始版本
+  - 实现基础导航栏组件
+  - 支持 rpx 单位转换
+  - 使用 view/text 标签
+  - CSS 完全控制样式
+

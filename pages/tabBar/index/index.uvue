@@ -1,0 +1,279 @@
+<template>
+  <view class="index-page wrapper ux-no-wrapper">
+    <!-- 内容区域 -->
+    <scroll-view class="content-scroll" scroll-y="true">
+      <!-- 联系人头部 -->
+      <view class="contact-header">
+        <view class="avatar-container">
+          <image class="avatar" src="/static/default-avatar.png" mode="aspectFill"></image>
+        </view>
+        <view class="name-container">
+          <text class="name-first">{{ contactInfo.firstName }}</text>
+          <view class="name-separator"></view>
+          <text class="name-last">{{ contactInfo.lastName }}</text>
+        </view>
+      </view>
+
+      <!-- 分隔线 -->
+      <view class="separator"></view>
+
+      <!-- 联系人信息列表 -->
+      <view class="info-list">
+        <!-- Main Phone -->
+        <view class="info-item">
+          <view class="info-label-row">
+            <text class="info-label">main</text>
+          </view>
+          <text class="info-value info-value-green">{{ contactInfo.mainPhone }}</text>
+        </view>
+
+        <view class="separator"></view>
+
+        <!-- Home Phone -->
+        <view class="info-item">
+          <view class="info-label-row">
+            <text class="info-label">home</text>
+          </view>
+          <text class="info-value info-value-blue">{{ contactInfo.homePhone }}</text>
+        </view>
+
+        <view class="separator"></view>
+
+        <!-- Bio -->
+        <view class="info-item">
+          <view class="info-label-row">
+            <text class="info-label">bio</text>
+          </view>
+          <text class="info-value">{{ contactInfo.bio }}</text>
+        </view>
+
+        <view class="separator"></view>
+
+        <!-- Notifications -->
+        <view class="info-item info-item-clickable info-item-notifications" @tap="onNotifications">
+          <text class="info-label">Notifications</text>
+          <view class="info-right">
+            <text class="info-value-secondary">{{ notificationsEnabled ? "Enabled" : "Disabled" }}</text>
+            <text class="ux-icon arrow-icon">{{ "\ue60f" }}</text>
+          </view>
+        </view>
+
+        <view class="separator"></view>
+
+        <!-- Delete Contact -->
+        <view class="info-item info-item-clickable info-item-danger" @tap="onDelete">
+          <text class="info-value-danger">Delete Contact</text>
+        </view>
+      </view>
+    </scroll-view>
+  </view>
+</template>
+
+<script lang="uts">
+type ContactInfo = {
+  firstName: string;
+  lastName: string;
+  mainPhone: string;
+  homePhone: string;
+  bio: string;
+};
+
+export default {
+  data() {
+    return {
+      contactInfo: {
+        firstName: "Martha",
+        lastName: "Craig",
+        mainPhone: "+1 202 555 0181",
+        homePhone: "+1 202 555 0113",
+        bio: "Design adds value faster, than it adds cost"
+      } as ContactInfo,
+      notificationsEnabled: true as boolean
+    };
+  },
+  methods: {
+    onNotifications() {
+      // 跳转到通知设置页面
+      uni.showToast({
+        title: "Notifications settings",
+        icon: "none"
+      });
+    },
+    onDelete() {
+      uni.showModal({
+        title: "Delete Contact",
+        content: "Are you sure you want to delete this contact?",
+        confirmText: "Delete",
+        confirmColor: "#fe3b30",
+        success: (res) => {
+          if (res.confirm) {
+            uni.showToast({
+              title: "Contact deleted",
+              icon: "success"
+            });
+            setTimeout(() => {
+              uni.navigateBack();
+            }, 1500);
+          }
+        }
+      });
+    }
+  }
+};
+</script>
+
+<style lang="scss">
+.index-page {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: #ffffff;
+}
+
+/* 内容区域 */
+.content-scroll {
+  flex: 1;
+  min-height: 0;
+}
+
+/* 联系人头部 */
+.contact-header {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  padding: 30rpx 0 30rpx 32rpx;
+  background-color: #ffffff;
+}
+
+.avatar-container {
+  width: 132rpx;
+  height: 132rpx;
+  margin-right: 32rpx;
+}
+
+.avatar {
+  width: 100%;
+  height: 100%;
+  border-radius: 66rpx;
+  background-color: #d8d8d8;
+}
+
+.name-container {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+.name-first,
+.name-last {
+  font-size: 34rpx;
+  font-weight: normal;
+  color: #000000;
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.294;
+  letter-spacing: -0.4px;
+}
+
+.name-separator {
+  width: 100%;
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin: 18rpx 0 18rpx 0;
+}
+
+.name-last {
+  margin-top: 0;
+}
+
+/* 分隔线 */
+.separator {
+  height: 2rpx;
+  background-color: #3c3c434a;
+  margin-left: 32rpx;
+}
+
+/* 信息列表 */
+.info-list {
+  background-color: #ffffff;
+}
+
+.info-item {
+  display: flex;
+  flex-direction: column;
+  padding: 20rpx 32rpx;
+  min-height: 122rpx;
+  justify-content: center;
+}
+
+.info-item-clickable {
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 88rpx;
+}
+
+.info-item-notifications {
+  margin-top: 44rpx;
+}
+
+.info-item-danger {
+  justify-content: flex-start;
+}
+
+.info-label-row {
+  margin-bottom: 8rpx;
+}
+
+.info-label {
+  font-size: 28rpx;
+  font-weight: normal;
+  color: #000000;
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.286;
+  letter-spacing: -0.2px;
+}
+
+.info-value {
+  font-size: 34rpx;
+  font-weight: normal;
+  color: #000000;
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.294;
+  letter-spacing: -0.4px;
+}
+
+.info-value-green {
+  color: #00b12c;
+}
+
+.info-value-blue {
+  color: #037ee5;
+}
+
+.info-value-danger {
+  color: #fe3b30;
+  font-size: 32rpx;
+  line-height: 1.2; /* 匹配实际渲染: 19.2px / 16px = 1.2 */
+  letter-spacing: normal; /* 匹配实际渲染 */
+}
+
+.info-value-secondary {
+  font-size: 34rpx;
+  font-weight: normal;
+  color: #3c3c4399;
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, sans-serif;
+  margin-right: 16rpx;
+}
+
+.info-right {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.arrow-icon {
+  font-size: 24rpx;
+  color: #3c3c434d;
+  font-family: "graceuifont";
+}
+</style>
