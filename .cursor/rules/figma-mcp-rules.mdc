@@ -1,0 +1,157 @@
+---
+description: Figma MCP Server 集成规则 - 家政系统移动端 H5 项目
+globs:
+  - "**/*.vue"
+  - "**/*.ts"
+  - "**/*.js"
+alwaysApply: true
+---
+
+# Figma MCP 集成规则
+
+这些规则定义了如何将 Figma 设计转换为本项目代码，所有 Figma 驱动的更改都必须遵循这些规则。
+
+## 必需流程（不可跳过）
+
+1. **首先运行 `get_design_context`** 获取精确节点（或多个节点）的结构化表示
+2. **如果响应过大或被截断**，运行 `get_metadata` 获取高级节点映射，然后使用 `get_design_context` 重新获取所需的节点
+3. **运行 `get_screenshot`** 获取正在实现的节点变体的视觉参考
+4. **只有在获得 `get_design_context` 和 `get_screenshot` 后**，才下载所需的资源并开始实现
+5. **将输出（通常是 React + Tailwind）转换为本项目的约定、样式和框架**
+   - 尽可能重用项目的颜色令牌、组件和排版
+   - 使用 Vue 3 + Vant 4 组件库
+   - 遵循移动端 H5 开发规范
+6. **在标记完成前，对照 Figma 验证 1:1 的外观和行为**
+
+## 实现规则
+
+### 框架和库
+- **将 Figma MCP 输出（React + Tailwind）视为设计和行为的表示，而非最终代码风格**
+- **使用 Vue 3 Composition API** (`<script setup lang="ts">`)
+- **使用 Vant 4 组件库**，优先使用现有组件而非自定义实现
+- **替换 Tailwind 工具类**为项目的样式系统（SCSS + Vant 主题变量）
+- **使用 Vite** 作为构建工具，遵循 Vite 的资源导入规范
+
+### 设计系统集成
+- **重用现有组件**（按钮、输入框、排版、图标包装器等），而非重复功能
+- **使用项目的颜色系统**：
+  - 主色调：#FF6B35（橙色）或 #4A90E2（蓝色）
+  - 功能色：成功 #52C41A、警告 #FA8C16、错误 #FF4D4F、信息 #1890FF
+  - 文字颜色：#333333（主）、#666666（次要）、#999999（辅助）
+- **使用项目的排版比例**：
+  - 大标题：18px、标题：16px、正文：14px、辅助文字：12px、小字：10px
+- **使用项目的间距令牌**：4px、8px、12px、16px、24px、32px
+- **使用项目的圆角规范**：4px（小）、8px（标准）、12px（大）、50%（圆形）
+
+### 移动端 H5 规范
+- **设计基准**：375px × 667px（iPhone 6/7/8）
+- **适配方案**：使用 vw/vh 单位，1px = 0.2667vw（基于 375px）
+- **固定尺寸元素**：边框、图标使用 px
+- **字体大小**：使用 rem 或 vw
+- **避免固定宽度**：使用百分比或 flex 布局
+- **最小触摸区域**：44px × 44px
+- **响应式设计**：适配 320px - 428px 宽度范围
+
+### 组件组织
+- **组件文件位置**：`src/views/[功能模块]/[组件名].vue`
+- **组件命名**：PascalCase（如 `CallsEditPage.vue`）
+- **样式作用域**：使用 `<style lang="scss" scoped>`
+- **类型定义**：使用 TypeScript，定义接口和类型
+
+### 资源管理
+- **图片资源位置**：`src/assets/images/[功能模块]/`
+- **图片命名**：kebab-case（如 `avatar-oval.png`、`icon-call.png`）
+- **图片导入**：使用 ES6 import 语法
+  ```typescript
+  import avatarOval from '@/assets/images/calls/avatar-oval.png'
+  ```
+- **图片尺寸**：
+  - 支持 2x 图（80px 实际尺寸显示为 40px）
+  - CSS 中设置显示尺寸，浏览器自动缩放
+- **SVG 图标**：优先使用 SVG，支持矢量缩放
+- **Figma MCP Server 提供资源端点**，可以服务图片和 SVG 资源
+- **重要**：如果 Figma MCP Server 返回 localhost 源的图片或 SVG，直接使用该源
+- **重要**：不要导入/添加新的图标包，所有资源都应在 Figma 负载中
+- **重要**：如果提供了 localhost 源，不要使用或创建占位符
+
+### 代码质量
+- **遵循现有路由、状态管理和数据获取模式**
+- **避免硬编码值**，使用设计令牌和配置
+- **添加组件文档**，在组件顶部添加注释说明用途
+- **遵循 WCAG 无障碍要求**：
+  - 使用语义化 HTML
+  - 添加适当的 ARIA 属性
+  - 确保键盘导航支持
+  - 提供 alt 文本和标签
+
+### 视觉保真度
+- **追求与 Figma 设计的 1:1 视觉一致性**
+- **当冲突出现时**，优先使用设计系统令牌，最小化调整间距或尺寸以匹配视觉效果
+- **验证最终 UI**：对照 Figma 截图检查外观和行为
+- **确保动画和交互**与设计规范一致
+
+### 性能优化
+- **图片优化**：使用适当的格式（PNG、SVG、WebP）
+- **懒加载**：大图片使用懒加载
+- **代码分割**：按路由分割代码
+- **避免不必要的重渲染**：使用 Vue 3 的响应式优化
+
+## 项目特定规则
+
+### 技术栈
+- **框架**：Vue 3（Composition API）
+- **UI 库**：Vant 4
+- **构建工具**：Vite
+- **样式**：SCSS + Vant 主题变量
+- **类型系统**：TypeScript
+
+### 文件结构
+```
+src/
+├── assets/
+│   └── images/
+│       └── [功能模块]/
+│           └── [图片文件].png
+├── views/
+│   └── [功能模块]/
+│       ├── [组件名].vue
+│       └── README.md
+└── vite-env.d.ts
+```
+
+### 组件示例结构
+```vue
+<template>
+  <!-- 使用 Vant 组件 -->
+  <van-button type="primary">按钮</van-button>
+</template>
+
+<script setup lang="ts">
+import { ref } from 'vue'
+import avatarOval from '@/assets/images/calls/avatar-oval.png'
+
+// 组件逻辑
+</script>
+
+<style lang="scss" scoped>
+// 使用 SCSS 和设计令牌
+.component {
+  padding: 16px; // 标准间距
+  border-radius: 8px; // 标准圆角
+}
+</style>
+```
+
+## 常见错误避免
+
+- ❌ **不要**直接复制 React + Tailwind 代码
+- ❌ **不要**创建新的图标库或组件库
+- ❌ **不要**使用硬编码的颜色值
+- ❌ **不要**忽略移动端适配规范
+- ❌ **不要**跳过设计验证步骤
+
+- ✅ **要**转换为 Vue 3 + Vant 4
+- ✅ **要**使用项目的设计系统令牌
+- ✅ **要**遵循移动端 H5 开发规范
+- ✅ **要**验证与 Figma 设计的 1:1 一致性
+- ✅ **要**添加适当的文档和注释
