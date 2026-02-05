@@ -1,0 +1,81 @@
+{
+    // 将 .mdc 文件关联为 Markdown，避免被当作代码文件解析
+    "files.associations": {
+        "*.mdc": "markdown"
+    },
+    // 针对 Markdown 文件禁用所有代码检查和格式化
+    "[markdown]": {
+        "editor.defaultFormatter": null,
+        "editor.formatOnSave": false,
+        "editor.quickSuggestions": {
+            "comments": false,
+            "strings": false,
+            "other": false
+        },
+        // 完全禁用诊断检查
+        "editor.diagnostics": false,
+        "editor.codeActionsOnSave": {},
+        // 禁用所有语言功能
+        "editor.semanticHighlighting.enabled": false,
+        "editor.wordBasedSuggestions": "off"
+    },
+    // 针对 .mdc 文件单独配置
+    "[*.mdc]": {
+        "editor.diagnostics": false,
+        "editor.defaultFormatter": null,
+        "editor.formatOnSave": false,
+        "editor.semanticHighlighting.enabled": false
+    },
+    // TypeScript 和 JavaScript 验证配置
+    "typescript.validate.enable": true,
+    "javascript.validate.enable": true,
+    // 明确指定只检查特定文件类型，排除 .mdc
+    "typescript.validate.include": [
+        "**/*.ts",
+        "**/*.tsx",
+        "**/*.js",
+        "**/*.jsx",
+        "**/*.uvue",
+        "**/*.uts"
+    ],
+    "javascript.validate.include": [
+        "**/*.js",
+        "**/*.jsx"
+    ],
+    // 排除 .mdc 文件的语言服务器检查
+    "typescript.tsserver.exclude": [
+        "**/*.mdc",
+        "**/.cursor/**/*.mdc",
+        "**/.cursor/rules/**/*.mdc"
+    ],
+    "javascript.tsserver.exclude": [
+        "**/*.mdc",
+        "**/.cursor/**/*.mdc",
+        "**/.cursor/rules/**/*.mdc"
+    ],
+    // 禁用对 .mdc 文件的类型检查
+    "typescript.disableAutomaticTypeAcquisition": false,
+    "typescript.preferences.includePackageJsonAutoImports": "off",
+    // 文件监听排除
+    "files.watcherExclude": {
+        "**/.git/objects/**": true,
+        "**/.git/subtree-cache/**": true,
+        "**/node_modules/**": true,
+        "**/*.mdc": true
+    },
+    // ESLint 配置（如果使用）
+    "eslint.validate": [
+        "javascript",
+        "javascriptreact",
+        "typescript",
+        "typescriptreact"
+    ],
+    "eslint.ignorePatterns": [
+        "**/*.mdc",
+        "**/.cursor/**/*.mdc"
+    ],
+    // 禁用对 .mdc 文件的所有语言功能
+    "files.exclude": {
+        "**/.cursor/rules/*.mdc": false
+    }
+}

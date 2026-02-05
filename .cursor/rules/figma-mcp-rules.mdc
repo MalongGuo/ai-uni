@@ -1,9 +1,9 @@
 ---
-description: Figma MCP Server 集成规则 - 家政系统移动端 H5 项目
+description: Figma MCP Server 集成规则 - uni-app x 项目
 globs:
+  - "**/*.uvue"
+  - "**/*.uts"
   - "**/*.vue"
-  - "**/*.ts"
-  - "**/*.js"
 alwaysApply: true
 ---
 
@@ -19,18 +19,20 @@ alwaysApply: true
 4. **只有在获得 `get_design_context` 和 `get_screenshot` 后**，才下载所需的资源并开始实现
 5. **将输出（通常是 React + Tailwind）转换为本项目的约定、样式和框架**
    - 尽可能重用项目的颜色令牌、组件和排版
-   - 使用 Vue 3 + Vant 4 组件库
-   - 遵循移动端 H5 开发规范
+   - 使用 uni-app x + UTS 语言
+   - 遵循 uni-app x 开发规范
 6. **在标记完成前，对照 Figma 验证 1:1 的外观和行为**
 
 ## 实现规则
 
 ### 框架和库
 - **将 Figma MCP 输出（React + Tailwind）视为设计和行为的表示，而非最终代码风格**
-- **使用 Vue 3 Composition API** (`<script setup lang="ts">`)
-- **使用 Vant 4 组件库**，优先使用现有组件而非自定义实现
-- **替换 Tailwind 工具类**为项目的样式系统（SCSS + Vant 主题变量）
-- **使用 Vite** 作为构建工具，遵循 Vite 的资源导入规范
+- **使用 uni-app x 框架**，文件扩展名为 `.uvue`
+- **使用 UTS 语言** (`<script lang="uts">`)，UTS 是强类型语言，类似 TypeScript 但更严格
+- **使用 uni-app x 内置组件**（view、text、image、button 等），优先使用现有组件而非自定义实现
+- **使用项目自定义组件**（ux-header、ux-page-loading 等），符合 easycom 规范的组件无需 import
+- **替换 Tailwind 工具类**为项目的样式系统（SCSS + uni-app x 样式规范）
+- **遵循 uni-app x 构建系统**，资源导入遵循 uni-app x 规范
 
 ### 设计系统集成
 - **重用现有组件**（按钮、输入框、排版、图标包装器等），而非重复功能
@@ -38,37 +40,62 @@ alwaysApply: true
   - 主色调：#FF6B35（橙色）或 #4A90E2（蓝色）
   - 功能色：成功 #52C41A、警告 #FA8C16、错误 #FF4D4F、信息 #1890FF
   - 文字颜色：#333333（主）、#666666（次要）、#999999（辅助）
-- **使用项目的排版比例**：
-  - 大标题：18px、标题：16px、正文：14px、辅助文字：12px、小字：10px
-- **使用项目的间距令牌**：4px、8px、12px、16px、24px、32px
-- **使用项目的圆角规范**：4px（小）、8px（标准）、12px（大）、50%（圆形）
+- **使用项目的排版比例**（转换为 rpx）：
+  - 大标题：36rpx（18px）、标题：32rpx（16px）、正文：28rpx（14px）、辅助文字：24rpx（12px）、小字：20rpx（10px）
+- **使用项目的间距令牌**（转换为 rpx）：8rpx（4px）、16rpx（8px）、24rpx（12px）、32rpx（16px）、48rpx（24px）、64rpx（32px）
+- **使用项目的圆角规范**（转换为 rpx）：8rpx（小）、16rpx（标准）、24rpx（大）、圆形使用固定值（如 50rpx）
 
-### 移动端 H5 规范
+### 单位转换规则
+- **重要：1px = 2rpx，即 1rpx = 0.5px**
+- 设计稿尺寸（px）转换为代码（rpx）：`rpx = px × 2`
+- 示例：
+  - 设计稿高度：139px → 代码中使用：278rpx
+  - 状态栏高度：44px → 代码中使用：88rpx
+  - 按钮尺寸：50px × 50px → 代码中使用：100rpx × 100rpx
+  - 字体大小：16px → 代码中使用：32rpx
+- **rpx 值必须是偶数**，奇数 rpx 值需要调整为最接近的偶数
+
+### uni-app x 移动端规范
 - **设计基准**：375px × 667px（iPhone 6/7/8）
-- **适配方案**：使用 vw/vh 单位，1px = 0.2667vw（基于 375px）
-- **固定尺寸元素**：边框、图标使用 px
-- **字体大小**：使用 rem 或 vw
-- **避免固定宽度**：使用百分比或 flex 布局
-- **最小触摸区域**：44px × 44px
-- **响应式设计**：适配 320px - 428px 宽度范围
+- **适配方案**：使用 rpx 单位，uni-app x 会自动适配不同屏幕尺寸
+- **单位使用**：
+  - 所有尺寸使用 rpx 单位（响应式单位）
+  - 边框、图标等固定尺寸元素也使用 rpx
+  - 字体大小使用 rpx
+- **布局方式**：使用 flex 布局，避免固定宽度，使用百分比或 flex: 1
+- **最小触摸区域**：88rpx × 88rpx（44px）
+- **响应式设计**：uni-app x 的 rpx 单位会自动适配不同屏幕尺寸
+- **平台适配**：使用条件编译（`#ifdef APP`、`#ifndef APP`）处理平台差异
 
 ### 组件组织
-- **组件文件位置**：`src/views/[功能模块]/[组件名].vue`
-- **组件命名**：PascalCase（如 `CallsEditPage.vue`）
+- **页面文件位置**：`pages/[功能模块]/[页面名].uvue`
+- **组件文件位置**：`components/[组件名]/[组件名].uvue`
+- **文件命名**：PascalCase（如 `SettingsPage.uvue`、`UxHeader.uvue`）
 - **样式作用域**：使用 `<style lang="scss" scoped>`
-- **类型定义**：使用 TypeScript，定义接口和类型
+- **类型定义**：使用 UTS 语言，使用 `type` 定义对象类型（不使用 `interface`）
+- **组件注册**：符合 easycom 规范的组件无需 import 和注册，可直接使用
+- **脚本语言**：使用 `<script lang="uts">`，UTS 是强类型语言，类型要求严格
 
 ### 资源管理
-- **图片资源位置**：`src/assets/images/[功能模块]/`
+- **图片资源位置**：`static/[功能模块]/` 或 `static/images/[功能模块]/`
 - **图片命名**：kebab-case（如 `avatar-oval.png`、`icon-call.png`）
-- **图片导入**：使用 ES6 import 语法
-  ```typescript
-  import avatarOval from '@/assets/images/calls/avatar-oval.png'
+- **图片引用**：使用相对路径或绝对路径
+  ```uts
+  // 在 template 中使用
+  <image src="/static/images/calls/avatar-oval.png" />
+  
+  // 或在 data 中定义
+  data() {
+    return {
+      avatarUrl: '/static/images/calls/avatar-oval.png'
+    }
+  }
   ```
 - **图片尺寸**：
   - 支持 2x 图（80px 实际尺寸显示为 40px）
-  - CSS 中设置显示尺寸，浏览器自动缩放
+  - CSS 中使用 rpx 设置显示尺寸
 - **SVG 图标**：优先使用 SVG，支持矢量缩放
+- **字体图标**：使用项目中的 GraceUI 图标库，通过 Unicode 值使用（如 `{{ "\ue643" }}`）
 - **Figma MCP Server 提供资源端点**，可以服务图片和 SVG 资源
 - **重要**：如果 Figma MCP Server 返回 localhost 源的图片或 SVG，直接使用该源
 - **重要**：不要导入/添加新的图标包，所有资源都应在 Figma 负载中
@@ -78,11 +105,17 @@ alwaysApply: true
 - **遵循现有路由、状态管理和数据获取模式**
 - **避免硬编码值**，使用设计令牌和配置
 - **添加组件文档**，在组件顶部添加注释说明用途
-- **遵循 WCAG 无障碍要求**：
-  - 使用语义化 HTML
-  - 添加适当的 ARIA 属性
-  - 确保键盘导航支持
-  - 提供 alt 文本和标签
+- **UTS 语言特殊要求**：
+  - 条件语句必须使用布尔类型，不能使用 `if (a)` 或 `if (!a)`，要写成 `if (a != null)`
+  - 不能使用 `||` 进行默认值赋值，使用三元运算符 `a != null ? a : ''`
+  - 可为 null 的类型使用 `|null` 或 `?` 定义，使用前需要判断或使用 `?.` 安全调用
+  - 不使用 `undefined`，变量使用前必须赋值
+  - 对象类型定义使用 `type` 而不是 `interface`
+  - 变量和常量使用 `let` 和 `const`，不使用 `var`
+  - 尽量不使用 `any`，避免类型隐式转换
+- **遵循无障碍要求**：
+  - 使用语义化标签（view、text、image 等）
+  - 提供适当的文本标签和描述
 
 ### 视觉保真度
 - **追求与 Figma 设计的 1:1 视觉一致性**
@@ -93,54 +126,95 @@ alwaysApply: true
 ### 性能优化
 - **图片优化**：使用适当的格式（PNG、SVG、WebP）
 - **懒加载**：大图片使用懒加载
-- **代码分割**：按路由分割代码
-- **避免不必要的重渲染**：使用 Vue 3 的响应式优化
+- **代码分割**：uni-app x 按页面自动分割代码
+- **避免不必要的重渲染**：使用 uni-app x 的响应式优化
+- **使用 list-view**：长列表使用 `list-view` 组件提升性能
+- **条件编译**：使用条件编译（`#ifdef`、`#ifndef`）处理平台差异，避免不必要的代码
 
 ## 项目特定规则
 
 ### 技术栈
-- **框架**：Vue 3（Composition API）
-- **UI 库**：Vant 4
-- **构建工具**：Vite
-- **样式**：SCSS + Vant 主题变量
-- **类型系统**：TypeScript
+- **框架**：uni-app x
+- **脚本语言**：UTS（强类型语言，类似 TypeScript 但更严格）
+- **UI 组件**：uni-app x 内置组件 + 项目自定义组件
+- **构建工具**：uni-app x 构建系统
+- **样式**：SCSS + uni-app x 样式规范
+- **类型系统**：UTS
 
 ### 文件结构
 ```
-src/
-├── assets/
-│   └── images/
-│       └── [功能模块]/
-│           └── [图片文件].png
-├── views/
+pages/
+├── [功能模块]/
+│   └── [页面名].uvue
+components/
+├── [组件名]/
+│   └── [组件名].uvue
+static/
+├── images/
 │   └── [功能模块]/
-│       ├── [组件名].vue
-│       └── README.md
-└── vite-env.d.ts
+│       └── [图片文件].png
+└── fonts/
+    └── [字体文件].ttf
 ```
 
 ### 组件示例结构
 ```vue
 <template>
-  <!-- 使用 Vant 组件 -->
-  <van-button type="primary">按钮</van-button>
+  <view class="component-wrapper">
+    <!-- 使用 uni-app x 内置组件 -->
+    <view class="ux-flex ux-row ux-align-items-center">
+      <image class="avatar" src="/static/images/calls/avatar-oval.png" />
+      <text class="ux-text ux-primary-text">用户名</text>
+    </view>
+    <!-- 使用项目自定义组件 -->
+    <ux-header>
+      <text class="ux-text ux-color-white">标题</text>
+    </ux-header>
+    <!-- 使用字体图标 -->
+    <text class="ux-icon">{{ "\ue643" }}</text>
+  </view>
 </template>
 
-<script setup lang="ts">
-import { ref } from 'vue'
-import avatarOval from '@/assets/images/calls/avatar-oval.png'
-
-// 组件逻辑
+<script lang="uts">
+export default {
+  data() {
+    return {
+      userName: '' as string
+    }
+  },
+  methods: {
+    onTap() {
+      uni.showToast({
+        title: "点击了",
+        icon: "none"
+      })
+    }
+  }
+}
 </script>
 
 <style lang="scss" scoped>
-// 使用 SCSS 和设计令牌
-.component {
-  padding: 16px; // 标准间距
-  border-radius: 8px; // 标准圆角
+/* 组件样式 - 使用 rpx 单位 */
+.component-wrapper {
+  padding: 32rpx; // 标准间距 (16px)
+  border-radius: 16rpx; // 标准圆角 (8px)
+}
+
+.avatar {
+  width: 100rpx;
+  height: 100rpx;
+  border-radius: 50rpx; // 圆形 (25px)
 }
 </style>
 ```
+
+### HTML 标签规则
+- **使用 uni-app 风格的标签**：
+  - ❌ `<div>` → ✅ `<view>`
+  - ❌ `<span>` → ✅ `<text>`
+  - ❌ `<img>` → ✅ `<image>`
+  - ❌ `<button>` → ✅ `<button>`（uni-app x 支持）
+- **自定义组件**：使用项目自定义组件（如 `<ux-header>`、`<ux-page-loading>`）
 
 ## 常见错误避免
 
@@ -149,9 +223,20 @@ import avatarOval from '@/assets/images/calls/avatar-oval.png'
 - ❌ **不要**使用硬编码的颜色值
 - ❌ **不要**忽略移动端适配规范
 - ❌ **不要**跳过设计验证步骤
+- ❌ **不要**使用 HTML 标签（div、span、img），使用 uni-app 标签（view、text、image）
+- ❌ **不要**使用 px 单位，使用 rpx 单位
+- ❌ **不要**在条件语句中使用非布尔类型（如 `if (a)`），使用 `if (a != null)`
+- ❌ **不要**使用 `||` 进行默认值赋值，使用三元运算符
+- ❌ **不要**使用 `interface` 定义对象类型，使用 `type`
+- ❌ **不要**使用 `undefined`，变量使用前必须赋值
 
-- ✅ **要**转换为 Vue 3 + Vant 4
+- ✅ **要**转换为 uni-app x + UTS 语言
 - ✅ **要**使用项目的设计系统令牌
-- ✅ **要**遵循移动端 H5 开发规范
+- ✅ **要**遵循 uni-app x 开发规范
 - ✅ **要**验证与 Figma 设计的 1:1 一致性
 - ✅ **要**添加适当的文档和注释
+- ✅ **要**使用 rpx 单位（1px = 2rpx）
+- ✅ **要**使用 uni-app 标签（view、text、image）
+- ✅ **要**使用 UTS 语言的类型系统
+- ✅ **要**遵循 UTS 语言的强类型要求
+- ✅ **要**使用条件编译处理平台差异
